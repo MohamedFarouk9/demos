@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عيادات الابتسامة الماسية لطب الأسنان | الحجز الإلكتروني</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Font: IBM Plex Sans Arabic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Arabic"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#0F766E',
+              hover: '#115E59',
+              mint: '#F0FDFA',
+              light: '#CCFBF1',
+            },
+            gold: '#F59E0B',
+            slateDark: '#0F172A'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+
+    /* Smooth View Transitions */
+    .view-section {
+      display: none;
+      animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Custom Scrollbar for horizontal date picker */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- Toast Notification Container (Replaces alert) -->
+  <div id="toast-container" class="fixed top-20 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Sticky Glassmorphic Navbar -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-18 py-3">
+        
+        <!-- Logo & Clinic Name -->
+        <button onclick="navigateTo('home')" class="flex items-center gap-3 text-right group focus:outline-none">
+          <div class="w-11 h-11 rounded-2xl bg-brand text-white flex items-center justify-center shadow-md shadow-teal-900/15 group-hover:bg-brand-hover transition-colors shrink-0">
+            <i data-lucide="sparkles" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h1 id="nav-clinic-name" class="font-bold text-base sm:text-lg text-slate-900 leading-tight line-clamp-1">
+              عيادات الابتسامة الماسية لطب الأسنان
+            </h1>
+            <p id="nav-clinic-district" class="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand"></i>
+              <span>حي الشفا، الرياض</span>
+            </p>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-1 bg-slate-100/80 p-1.5 rounded-2xl border border-slate-200/60">
+          <button data-nav="home" onclick="navigateTo('home')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all">
+            الرئيسية
+          </button>
+          <button data-nav="services" onclick="navigateTo('services')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all">
+            الخدمات الطبية
+          </button>
+          <button data-nav="doctors" onclick="navigateTo('doctors')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all">
+            الأطباء
+          </button>
+          <button data-nav="booking" onclick="navigateTo('booking')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all">
+            حجز موعد
+          </button>
+          <button data-nav="appointments" onclick="navigateTo('appointments')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5">
+            <span>مواعيدي والاستقبال</span>
+            <span id="nav-badge-count" class="bg-brand text-white text-xs px-2 py-0.5 rounded-full">2</span>
+          </button>
+        </nav>
+
+        <!-- Desktop Primary CTA & Mobile Menu Toggle -->
+        <div class="flex items-center gap-2.5">
+          <button onclick="navigateTo('booking')" class="hidden sm:inline-flex items-center gap-2 bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-md shadow-teal-900/15 transition-all active:scale-95">
+            <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+            <span>احجز موعدك</span>
+          </button>
+
+          <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors" aria-label="القائمة">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Responsive Navigation Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-100 px-4 pt-2 pb-4 space-y-1.5 shadow-lg">
+      <button data-nav="home" onclick="navigateTo('home')" class="nav-btn-mobile w-full text-right px-4 py-3 rounded-xl text-sm font-semibold flex items-center justify-between">
+        <span>الرئيسية</span>
+        <i data-lucide="home" class="w-4 h-4"></i>
+      </button>
+      <button data-nav="services" onclick="navigateTo('services')" class="nav-btn-mobile w-full text-right px-4 py-3 rounded-xl text-sm font-semibold flex items-center justify-between">
+        <span>الخدمات الطبية</span>
+        <i data-lucide="stethoscope" class="w-4 h-4"></i>
+      </button>
+      <button data-nav="doctors" onclick="navigateTo('doctors')" class="nav-btn-mobile w-full text-right px-4 py-3 rounded-xl text-sm font-semibold flex items-center justify-between">
+        <span>الأطباء والاستشاريون</span>
+        <i data-lucide="users" class="w-4 h-4"></i>
+      </button>
+      <button data-nav="booking" onclick="navigateTo('booking')" class="nav-btn-mobile w-full text-right px-4 py-3 rounded-xl text-sm font-semibold flex items-center justify-between">
+        <span>حجز موعد إلكتروني</span>
+        <i data-lucide="calendar-check" class="w-4 h-4"></i>
+      </button>
+      <button data-nav="appointments" onclick="navigateTo('appointments')" class="nav-btn-mobile w-full text-right px-4 py-3 rounded-xl text-sm font-semibold flex items-center justify-between">
+        <span>مواعيدي ولوحة الاستقبال</span>
+        <span id="mobile-badge-count" class="bg-brand text-white text-xs px-2.5 py-0.5 rounded-full">2</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container (SPA Views) -->
+  <main class="flex-grow">
+
+    <!-- ==================== VIEW 1: HOME ==================== -->
+    <section id="view-home" class="view-section active">
+      <!-- Hero Banner -->
+      <div class="relative bg-gradient-to-b from-brand-mint via-white to-[#F8FAFC] pt-10 pb-16 sm:pt-16 sm:pb-20 border-b border-slate-200/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            
+            <!-- Right Column: Headline & CTAs -->
+            <div class="lg:col-span-7 space-y-6">
+              <!-- Trust Pill Badge -->
+              <div class="inline-flex items-center gap-2 bg-white border border-amber-200/80 shadow-sm px-4 py-2 rounded-full">
+                <span class="flex items-center text-gold">
+                  <i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-400"></i>
+                </span>
+                <span class="text-xs sm:text-sm font-semibold text-slate-800">
+                  تقييم <span id="hero-rating" class="text-brand font-bold">4.8</span> على خرائط جوجل (أكثر من <span id="hero-reviews" class="font-bold">1,400+</span> مراجع)
+                </span>
+              </div>
+
+              <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 leading-[1.25]">
+                رعاية متكاملة لابتسامتك بأحدث التقنيات في <span id="hero-district" class="text-brand">حي الشفا، الرياض</span>
+              </h2>
+
+              <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+                نخبة من الاستشاريين والأخصائيين، تقنيات الليزر الحديثة لعلاج الأسنان بدون ألم، ونظام حجز إلكتروني فوري يغنيك عن الانتظار على الهاتف أو تعبئة النماذج الورقية.
+              </p>
+
+              <!-- Action Buttons -->
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
+                <button onclick="navigateTo('booking')" class="inline-flex items-center justify-center gap-2.5 bg-brand hover:bg-brand-hover text-white font-bold px-7 py-4 rounded-2xl shadow-lg shadow-teal-900/20 transition-all active:scale-95 text-base">
+                  <i data-lucide="calendar-check" class="w-5 h-5"></i>
+                  <span>احجز موعدك أونلاين</span>
+                </button>
+                
+                <a id="hero-whatsapp-btn" href="https://wa.me/966500000000" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2.5 bg-white hover:bg-emerald-50 text-slate-800 border-2 border-slate-200 hover:border-emerald-500 font-bold px-7 py-4 rounded-2xl transition-all text-base">
+                  <i data-lucide="message-circle" class="w-5 h-5 text-emerald-600"></i>
+                  <span>تواصل واتساب مباشر</span>
+                </a>
+              </div>
+
+              <!-- Quick Trust Stats -->
+              <div class="grid grid-cols-3 gap-4 pt-4 border-t border-slate-200/80 max-w-lg">
+                <div>
+                  <p class="text-xl sm:text-2xl font-bold text-brand">+15</p>
+                  <p class="text-xs text-slate-500 mt-0.5">طبيب واستشاري</p>
+                </div>
+                <div>
+                  <p class="text-xl sm:text-2xl font-bold text-brand">100%</p>
+                  <p class="text-xs text-slate-500 mt-0.5">تعقيم بمعايير عالمية</p>
+                </div>
+                <div>
+                  <p class="text-xl sm:text-2xl font-bold text-brand">فوري</p>
+                  <p class="text-xs text-slate-500 mt-0.5">تأكيد الحجز الإلكتروني</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Left Column: Interactive Visual Card -->
+            <div class="lg:col-span-5">
+              <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-200/70 border border-slate-100 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-32 h-32 bg-brand-mint rounded-br-full -z-0"></div>
+                
+                <div class="relative z-10 space-y-5">
+                  <div class="flex items-center justify-between">
+                    <span class="bg-teal-50 text-brand text-xs font-bold px-3 py-1.5 rounded-xl border border-teal-100">
+                      مزايا الحجز الإلكتروني
+                    </span>
+                    <span class="text-xs text-emerald-600 font-semibold flex items-center gap-1">
+                      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                      متاح الحجز اليوم
+                    </span>
+                  </div>
+
+                  <h3 class="text-xl font-bold text-slate-900">لماذا يفضل المراجعون موقعنا؟</h3>
+
+                  <div class="space-y-4">
+                    <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                      <div class="w-10 h-10 rounded-xl bg-teal-100 text-brand flex items-center justify-center shrink-0">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                      </div>
+                      <div>
+                        <h4 class="font-bold text-sm text-slate-900">تعقيم بمعايير عالمية</h4>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">أحدث وحدات التعقيم الأوروبية لكل أداة طبية لضمان أقصى درجات الأمان.</p>
+                      </div>
+                    </div>
+
+                    <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                      <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="zap" class="w-5 h-5"></i>
+                      </div>
+                      <div>
+                        <h4 class="font-bold text-sm text-slate-900">أحدث أجهزة الليزر والزراعة</h4>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">تصوير أشعة ثلاثي الأبعاد 3D وعلاج الجذور والتجميل بدون ألم.</p>
+                      </div>
+                    </div>
+
+                    <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                      <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="clock" class="w-5 h-5"></i>
+                      </div>
+                      <div>
+                        <h4 class="font-bold text-sm text-slate-900">حجز فوري بدون انتظار</h4>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">اختر الطبيب والوقت المناسب لك في 30 ثانية واستلم تذكرتك مباشرة.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button onclick="navigateTo('appointments')" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 text-teal-400"></i>
+                    <span>جرب معاينة لوحة الاستقبال ومواعيدي</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Preview: Top 3 Services -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="text-brand font-bold text-sm">تخصصاتنا الطبية</span>
+            <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">أبرز خدمات العيادة</h3>
+          </div>
+          <button onclick="navigateTo('services')" class="inline-flex items-center gap-2 text-brand hover:text-brand-hover font-bold text-sm bg-teal-50 hover:bg-teal-100 px-4 py-2.5 rounded-xl transition-colors self-start sm:self-auto">
+            <span>استكشف جميع الخدمات</span>
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div id="home-services-preview" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Quick Preview: Top Doctors -->
+      <div class="bg-white border-y border-slate-200/70 py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="text-brand font-bold text-sm">كفاءات سعودية وعالمية</span>
+              <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">نخبة أطبائنا</h3>
+            </div>
+            <button onclick="navigateTo('doctors')" class="inline-flex items-center gap-2 text-brand hover:text-brand-hover font-bold text-sm bg-teal-50 hover:bg-teal-100 px-4 py-2.5 rounded-xl transition-colors self-start sm:self-auto">
+              <span>تعرف على جميع الأطباء</span>
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div id="home-doctors-preview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Google Reviews Section -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <div class="inline-flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-4 py-1.5 rounded-full text-amber-800 text-xs font-bold mb-3">
+            <i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-400"></i>
+            <span>تقييم <span id="reviews-section-rating">4.8</span> من 5 على خرائط جوجل</span>
+          </div>
+          <h3 class="text-2xl sm:text-3xl font-bold text-slate-900">آراء مراجعينا وثقتهم</h3>
+          <p class="text-slate-500 text-sm sm:text-base mt-2">تجارب حقيقية لمراجعي العيادة في الرياض تعكس جودة الرعاية الطبية والاهتمام بالتفاصيل.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-teal-100 text-brand font-bold flex items-center justify-center">م</div>
+                <div>
+                  <h4 class="font-bold text-sm text-slate-900">محمد السبيعي</h4>
+                  <p class="text-xs text-slate-400">مراجع عبر جوجل</p>
+                </div>
+              </div>
+              <div class="flex text-amber-400">
+                <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+              </div>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">"ما شاء الله تبارك الله، تعامل راقي جداً من الاستقبال للأطباء، ونظافة وتعقيم على أعلى مستوى. حجزت موعدي ودخلت في نفس الوقت بدون أي تأخير."</p>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-700 font-bold flex items-center justify-center">ن</div>
+                <div>
+                  <h4 class="font-bold text-sm text-slate-900">نوف المطيري</h4>
+                  <p class="text-xs text-slate-400">مراجعة عبر جوجل</p>
+                </div>
+              </div>
+              <div class="flex text-amber-400">
+                <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+              </div>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">"سويت عندهم تقويم شفاف وتبييض بالليزر، النتيجة فوق التوقعات ويد الطبيبة خفيفة جداً وما حسيت بأي ألم. أنصح فيهم وبقوة."</p>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-sky-100 text-sky-700 font-bold flex items-center justify-center">ع</div>
+                <div>
+                  <h4 class="font-bold text-sm text-slate-900">عبدالرحمن الشهري</h4>
+                  <p class="text-xs text-slate-400">مراجع عبر جوجل</p>
+                </div>
+              </div>
+              <div class="flex text-amber-400">
+                <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+              </div>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">"أفضل عيادة في الحي بلا منازع، أسعارهم واضحة وعندهم خيارات تقسيط مريحة، والأهم مصداقية التشخيص قبل أي إجراء."</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: SERVICES ==================== -->
+    <section id="view-services" class="view-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        <div class="max-w-3xl mb-8">
+          <span class="text-brand font-bold text-sm">خدمات متكاملة بأحدث التقنيات</span>
+          <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-1">الخدمات الطبية والعلاجية</h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-2">اختر الخدمة المناسبة لحالتك، واضغط على "احجز هذه الخدمة" لتحديد الموعد مباشرة مع الطبيب المختص.</p>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div id="service-filter-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-4 mb-6">
+          <button onclick="filterServices('all')" data-cat="all" class="service-tab active-tab px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all bg-brand text-white shadow-sm">
+            الكل (6)
+          </button>
+          <button onclick="filterServices('implants')" data-cat="implants" class="service-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-white text-slate-600 border border-slate-200 hover:border-brand">
+            زراعة الأسنان
+          </button>
+          <button onclick="filterServices('ortho')" data-cat="ortho" class="service-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-white text-slate-600 border border-slate-200 hover:border-brand">
+            تقويم الأسنان
+          </button>
+          <button onclick="filterServices('cosmetic')" data-cat="cosmetic" class="service-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-white text-slate-600 border border-slate-200 hover:border-brand">
+            تجميل الابتسامة
+          </button>
+          <button onclick="filterServices('root')" data-cat="root" class="service-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-white text-slate-600 border border-slate-200 hover:border-brand">
+            علاج الجذور
+          </button>
+          <button onclick="filterServices('kids')" data-cat="kids" class="service-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-white text-slate-600 border border-slate-200 hover:border-brand">
+            أسنان الأطفال
+          </button>
+        </div>
+
+        <!-- Services Grid -->
+        <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: DOCTORS ==================== -->
+    <section id="view-doctors" class="view-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        <div class="max-w-3xl mb-10">
+          <span class="text-brand font-bold text-sm">نخبة الاستشاريين والأخصائيين</span>
+          <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-1">الفريق الطبي بالعيادة</h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-2">تعرف على خبرات أطبائنا ومواعيد دوامهم، واحجز استشارتك مباشرة مع الطبيب المناسب.</p>
+        </div>
+
+        <div id="doctors-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: INTERACTIVE BOOKING PORTAL ==================== -->
+    <section id="view-booking" class="view-section">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        
+        <div class="text-center mb-8">
+          <span class="inline-flex items-center gap-1.5 bg-teal-50 text-brand text-xs font-bold px-3.5 py-1.5 rounded-full border border-teal-100 mb-2">
+            <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+            <span>حجز إلكتروني فوري بدون انتظار</span>
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">احجز موعدك في العيادة</h2>
+          <p class="text-slate-500 text-sm mt-1">حدد الخدمة والوقت المناسب لك وسيتم تأكيد حجزك برقم مرجعي مباشر</p>
+        </div>
+
+        <!-- Booking Form Card -->
+        <div id="booking-form-card" class="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200/80 overflow-hidden">
+          <form id="appointment-form" onsubmit="handleBookingSubmit(event)" class="p-6 sm:p-10 space-y-8">
+            
+            <!-- STEP 1: Service & Doctor -->
+            <div class="space-y-4">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-brand text-white font-bold text-sm flex items-center justify-center">1</span>
+                <h3 class="font-bold text-lg text-slate-900">اختر الخدمة والطبيب المفضل</h3>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                <div>
+                  <label for="book-service" class="block text-sm font-semibold text-slate-700 mb-2">الخدمة المطلوبة <span class="text-rose-500">*</span></label>
+                  <select id="book-service" required class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-900 focus:border-brand focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                    <!-- Populated by JS -->
+                  </select>
+                </div>
+
+                <div>
+                  <label for="book-doctor" class="block text-sm font-semibold text-slate-700 mb-2">الطبيب المعالج (اختياري)</label>
+                  <select id="book-doctor" class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-900 focus:border-brand focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                    <option value="أي طبيب متاح">أي طبيب متاح في الموعد</option>
+                    <!-- Populated by JS -->
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <hr class="border-slate-100" />
+
+            <!-- STEP 2: Date & Shift/Time Slot -->
+            <div class="space-y-4">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-brand text-white font-bold text-sm flex items-center justify-center">2</span>
+                <h3 class="font-bold text-lg text-slate-900">اختر اليوم والفترة المناسبة</h3>
+              </div>
+
+              <!-- Horizontal 7-Day Date Selector -->
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2.5">اليوم والتاريخ <span class="text-rose-500">*</span></label>
+                <div id="date-cards-container" class="grid grid-cols-3 sm:grid-cols-7 gap-2.5">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+
+              <!-- Shift Toggle (Morning vs Evening - Riyadh Schedule) -->
+              <div class="pt-2">
+                <label class="block text-sm font-semibold text-slate-700 mb-2.5">اختر الفترة والوقت <span class="text-rose-500">*</span></label>
+                <div class="grid grid-cols-2 gap-2.5 p-1.5 bg-slate-100 rounded-2xl mb-4">
+                  <button type="button" id="shift-morning-btn" onclick="selectShift('morning')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600">
+                    ☀️ الفترة الصباحية (9:30 ص - 12:00 م)
+                  </button>
+                  <button type="button" id="shift-evening-btn" onclick="selectShift('evening')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-brand shadow-sm">
+                    🌙 الفترة المسائية (4:30 م - 9:30 م)
+                  </button>
+                </div>
+
+                <!-- Time Slot Pills -->
+                <div id="time-slots-container" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+
+            <hr class="border-slate-100" />
+
+            <!-- STEP 3: Patient Info -->
+            <div class="space-y-4">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-brand text-white font-bold text-sm flex items-center justify-center">3</span>
+                <h3 class="font-bold text-lg text-slate-900">بيانات المراجع</h3>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="book-name" class="block text-sm font-semibold text-slate-700 mb-2">الاسم الكامل <span class="text-rose-500">*</span></label>
+                  <input type="text" id="book-name" required placeholder="مثال: خالد بن سعد القحطاني" class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-4 py-3 text-sm text-slate-900 focus:border-brand focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20" />
+                </div>
+
+                <div>
+                  <label for="book-phone" class="block text-sm font-semibold text-slate-700 mb-2">رقم الجوال السعودي <span class="text-rose-500">*</span></label>
+                  <input type="tel" id="book-phone" required dir="ltr" placeholder="05XXXXXXXX" maxlength="10" class="w-full text-right rounded-xl border border-slate-300 bg-slate-50/50 px-4 py-3 text-sm text-slate-900 focus:border-brand focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20" />
+                </div>
+              </div>
+
+              <div>
+                <label for="book-notes" class="block text-sm font-semibold text-slate-700 mb-2">ملاحظات إضافية (اختياري)</label>
+                <input type="text" id="book-notes" placeholder="مثال: ألم في الضرس العلوي، أو استفسار عن التقسيط..." class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-4 py-3 text-sm text-slate-900 focus:border-brand focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full bg-brand hover:bg-brand-hover text-white font-bold py-4 px-6 rounded-2xl shadow-lg shadow-teal-900/20 transition-all active:scale-[0.99] flex items-center justify-center gap-2.5 text-base">
+              <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+              <span>تأكيد حجز الموعد الآن</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Instant Digital Ticket Confirmation (Hidden until submit) -->
+        <div id="booking-ticket-card" class="hidden bg-white rounded-3xl shadow-xl border-2 border-teal-500/30 overflow-hidden">
+          <div class="bg-brand text-white p-6 sm:p-8 text-center relative">
+            <div class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="check-circle" class="w-9 h-9 text-white"></i>
+            </div>
+            <h3 class="text-2xl font-bold">تم تسجيل طلب حجزك بنجاح!</h3>
+            <p class="text-teal-100 text-sm mt-1">يرجى الاحتفاظ برقم الحجز المرجعي أدناه</p>
+            <div class="inline-block bg-white text-brand font-bold text-lg px-5 py-1.5 rounded-xl mt-4 tracking-wider" id="ticket-ref">
+              #RYD-8421
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-8 space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-5 rounded-2xl border border-slate-200/70 text-sm">
+              <div>
+                <span class="text-slate-400 block text-xs">اسم المراجع</span>
+                <span id="ticket-patient" class="font-bold text-slate-900 text-base">---</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-xs">رقم الجوال</span>
+                <span id="ticket-phone" dir="ltr" class="font-bold text-slate-900 text-base">---</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-xs">الخدمة الطبية</span>
+                <span id="ticket-service" class="font-bold text-brand">---</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-xs">الطبيب المختص</span>
+                <span id="ticket-doctor" class="font-bold text-slate-900">---</span>
+              </div>
+              <div class="sm:col-span-2 pt-2 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-slate-400 block text-xs">الموعد المحدد</span>
+                  <span id="ticket-datetime" class="font-bold text-slate-900 text-base">---</span>
+                </div>
+                <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">
+                  بانتظار تأكيد الاستقبال
+                </span>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+              <a id="ticket-wa-confirm" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-5 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-md">
+                <i data-lucide="message-circle" class="w-5 h-5"></i>
+                <span>إرسال التذكرة عبر واتساب العيادة</span>
+              </a>
+              <button onclick="navigateTo('appointments')" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 px-5 rounded-xl flex items-center justify-center gap-2 transition-colors">
+                <i data-lucide="calendar" class="w-5 h-5"></i>
+                <span>عرض في مواعيدي ولوحة الاستقبال</span>
+              </button>
+            </div>
+
+            <div class="text-center">
+              <button onclick="resetBookingForm()" class="text-sm text-brand hover:underline font-semibold">
+                + حجز موعد آخر
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: MY APPOINTMENTS & RECEPTION DASHBOARD ==================== -->
+    <section id="view-appointments" class="view-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        
+        <!-- Header & Dual Perspective Toggle -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">
+          <div>
+            <span class="text-brand font-bold text-sm">نظام إدارة المواعيد المتكامل</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">مواعيدي وبوابة الاستقبال</h2>
+            <p class="text-slate-500 text-sm mt-1">يمكنك التبديل بين تجربة المراجع وتجربة موظف الاستقبال بالعيادة</p>
+          </div>
+
+          <!-- Mode Switcher Tabs -->
+          <div class="inline-flex p-1.5 bg-slate-200/80 rounded-2xl self-start">
+            <button id="tab-patient-mode" onclick="switchPortalMode('patient')" class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-white text-brand shadow-sm flex items-center gap-2">
+              <i data-lucide="user" class="w-4 h-4"></i>
+              <span>بوابة المراجع (مواعيدي)</span>
+            </button>
+            <button id="tab-reception-mode" onclick="switchPortalMode('reception')" class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-2">
+              <i data-lucide="monitor-check" class="w-4 h-4"></i>
+              <span>لوحة الاستقبال (لإدارة العيادة)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB A: PATIENT VIEW -->
+        <div id="portal-patient-view" class="space-y-6">
+          <div class="flex items-center justify-between bg-brand-mint border border-teal-200/70 p-4 rounded-2xl">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center shrink-0">
+                <i data-lucide="bell-ring" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-sm text-slate-900">تذكير المواعيد التلقائي</h4>
+                <p class="text-xs text-slate-600">يصلك تنبيه عبر الواتساب قبل موعدك بـ 24 ساعة و 3 ساعات.</p>
+              </div>
+            </div>
+            <button onclick="navigateTo('booking')" class="bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shrink-0">
+              + موعد جديد
+            </button>
+          </div>
+
+          <div id="patient-appointments-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+
+        <!-- TAB B: RECEPTION DASHBOARD VIEW (For Clinic Owner Demo) -->
+        <div id="portal-reception-view" class="hidden space-y-6">
+          <!-- KPI Summary Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-slate-500">إجمالي حجوزات الموقع</p>
+                <p id="kpi-total" class="text-2xl font-bold text-slate-900 mt-1">2</p>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-teal-50 text-brand flex items-center justify-center">
+                <i data-lucide="calendar-days" class="w-6 h-6"></i>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-slate-500">بانتظار تأكيد الاستقبال</p>
+                <p id="kpi-pending" class="text-2xl font-bold text-amber-600 mt-1">1</p>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <i data-lucide="clock" class="w-6 h-6"></i>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-slate-500">معدل الحضور الإلكتروني</p>
+                <p class="text-2xl font-bold text-emerald-600 mt-1">96%</p>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="trending-up" class="w-6 h-6"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reception Table -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-base text-slate-900">سجل الحجوزات الواردة من الموقع</h3>
+                <p class="text-xs text-slate-500">اضغط على "تأكيد الموعد" لتحديث الحالة وإرسال إشعار للمراجع</p>
+              </div>
+              <span class="text-xs bg-slate-100 text-slate-600 px-3 py-1 rounded-lg font-medium self-start sm:self-auto">
+                تحديث لحظي تلقائي
+              </span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-sm">
+                <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200/70">
+                  <tr>
+                    <th class="py-3.5 px-4">رقم الحجز</th>
+                    <th class="py-3.5 px-4">اسم المراجع</th>
+                    <th class="py-3.5 px-4">الجوال</th>
+                    <th class="py-3.5 px-4">الخدمة والطبيب</th>
+                    <th class="py-3.5 px-4">الموعد</th>
+                    <th class="py-3.5 px-4">الحالة</th>
+                    <th class="py-3.5 px-4">إجراء الاستقبال</th>
+                  </tr>
+                </thead>
+                <tbody id="reception-table-body" class="divide-y divide-slate-100">
+                  <!-- Populated dynamically by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating WhatsApp Button -->
+  <a id="floating-wa-btn" href="https://wa.me/966500000000" target="_blank" rel="noopener noreferrer" aria-label="تواصل عبر واتساب" class="fixed bottom-5 left-5 z-40 bg-emerald-600 hover:bg-emerald-700 text-white p-3.5 sm:px-5 sm:py-3.5 rounded-full shadow-xl shadow-emerald-900/25 flex items-center gap-2 transition-transform hover:scale-105">
+    <i data-lucide="message-circle" class="w-6 h-6"></i>
+    <span class="hidden sm:inline font-bold text-sm">واتساب العيادة</span>
+  </a>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-300 pt-12 pb-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-800">
+        
+        <!-- Brand Info -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2.5 text-white">
+            <div class="w-9 h-9 rounded-xl bg-brand flex items-center justify-center">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <h3 id="footer-clinic-name" class="font-bold text-lg">عيادات الابتسامة الماسية لطب الأسنان</h3>
+          </div>
+          <p id="footer-clinic-address" class="text-sm text-slate-400 flex items-center gap-2">
+            <i data-lucide="map-pin" class="w-4 h-4 text-teal-400 shrink-0"></i>
+            <span>حي الشفا، الرياض - المملكة العربية السعودية</span>
+          </p>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            رعاية طبية متكاملة لصحة وجمال أسنانك بأحدث التقنيات العالمية ونخبة من الاستشاريين.
+          </p>
+        </div>
+
+        <!-- Working Hours (Riyadh Split Shifts) -->
+        <div class="space-y-3">
+          <h4 class="font-bold text-white text-base">أوقات الدوام الرسمي</h4>
+          <ul class="space-y-2 text-sm text-slate-400">
+            <li class="flex items-center gap-2">
+              <i data-lucide="clock" class="w-4 h-4 text-teal-400 shrink-0"></i>
+              <span>السبت - الخميس (الفترة الصباحية): 9:00 ص - 12:00 م</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <i data-lucide="clock" class="w-4 h-4 text-teal-400 shrink-0"></i>
+              <span>السبت - الخميس (الفترة المسائية): 4:00 م - 10:00 م</span>
+            </li>
+            <li class="flex items-center gap-2 text-slate-500">
+              <i data-lucide="calendar-off" class="w-4 h-4 shrink-0"></i>
+              <span>الجمعة: مغلق</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="space-y-3">
+          <h4 class="font-bold text-white text-base">روابط سريعة</h4>
+          <div class="grid grid-cols-2 gap-2 text-sm">
+            <button onclick="navigateTo('home')" class="text-right text-slate-400 hover:text-white transition-colors">الرئيسية</button>
+            <button onclick="navigateTo('services')" class="text-right text-slate-400 hover:text-white transition-colors">الخدمات الطبية</button>
+            <button onclick="navigateTo('doctors')" class="text-right text-slate-400 hover:text-white transition-colors">الأطباء</button>
+            <button onclick="navigateTo('booking')" class="text-right text-slate-400 hover:text-white transition-colors">حجز موعد</button>
+            <button onclick="navigateTo('appointments')" class="text-right text-slate-400 hover:text-white transition-colors">مواعيدي والاستقبال</button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+        <p>© <span id="footer-year">2026</span> <span id="footer-copy-name">عيادات الابتسامة الماسية</span>. جميع الحقوق محفوظة.</p>
+        <span class="bg-slate-800 text-teal-400 px-3 py-1 rounded-full border border-slate-700">
+          نموذج عرض تفاعلي مخصص
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Application State & Logic -->
+  <script>
+    // 1. Dynamic Clinic Configuration via URL Query Parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const clinicConfig = {
+      name: urlParams.get('name') || 'عيادات الابتسامة الماسية لطب الأسنان',
+      district: urlParams.get('district') || 'حي الشفا، الرياض',
+      rating: urlParams.get('rating') || '4.8',
+      reviews: urlParams.get('reviews') || '1,400+',
+      phone: (urlParams.get('phone') || '966500000000').replace(/[^0-9]/g, '')
+    };
+
+    // 2. Dental Services Data
+    const servicesData = [
+      {
+        id: 'srv-1',
+        category: 'implants',
+        title: 'زراعة الأسنان الفورية',
+        duration: '45 - 60 دقيقة',
+        badge: 'ضمان مدى الحياة',
+        icon: 'cpu',
+        description: 'تعويض الأسنان المفقودة بأحدث الغرسات السويسرية والألمانية بتقنية التوجيه الرقمي ثلاثي الأبعاد بدون جراحة تقليدية.'
+      },
+      {
+        id: 'srv-2',
+        category: 'ortho',
+        title: 'تقويم الأسنان الشفاف',
+        duration: '30 دقيقة (استشارة وفحص 3D)',
+        badge: 'متاح التقسيط 0%',
+        icon: 'smile',
+        description: 'تصميم ابتسامتك بدقة عبر قوالب شفافة غير مرئية ومريحة قابلة للإزالة بدون أسلاك معدنية مزعجة.'
+      },
+      {
+        id: 'srv-3',
+        category: 'cosmetic',
+        title: 'ابتسامة هوليوود والفينير',
+        duration: 'جلستان فقط',
+        badge: 'فحص رقمي مجاني',
+        icon: 'sparkles',
+        description: 'عدسات خزفية فائقة الرقة مصممة خصيصاً لتتناسب مع ملامح وجهك وتمنحك بياضاً طبيعياً يدوم لسنوات.'
+      },
+      {
+        id: 'srv-4',
+        category: 'cosmetic',
+        title: 'تبييض الأسنان بالليزر',
+        duration: '40 دقيقة',
+        badge: 'نتيجة فورية',
+        icon: 'sun',
+        description: 'تفتيح لون الأسنان حتى 8 درجات في جلسة واحدة باستخدام تقنية الليزر البارد الآمن على طبقة المينا.'
+      },
+      {
+        id: 'srv-5',
+        category: 'root',
+        title: 'علاج الجذور والعصب بدون ألم',
+        duration: '45 دقيقة',
+        badge: 'أحدث أجهزة الميكروسكوب',
+        icon: 'shield-plus',
+        description: 'سحب العصب وحشو القنوات الجذرية في جلسة واحدة باستخدام الميكروسكوب الجراحي والتخدير الرقمي الموضعي.'
+      },
+      {
+        id: 'srv-6',
+        category: 'kids',
+        title: 'طب أسنان الأطفال الوقائي',
+        duration: '30 دقيقة',
+        badge: 'بيئة صديقة للطفل',
+        icon: 'heart-handshake',
+        description: 'رعاية لطيفة ومتخصصة للأطفال تشمل جلسات الفلورايد، الحشوات الوقائية، ومتابعة نمو الأسنان بدون خوف.'
+      }
+    ];
+
+    // 3. Saudi Doctors Data
+    const doctorsData = [
+      {
+        id: 'doc-1',
+        name: 'د. عبدالله العتيبي',
+        specialty: 'استشاري زراعة وجراحة الفم والأسنان',
+        experience: 'خبرة 14 سنة',
+        shift: 'الفترة المسائية (4:30 م - 9:30 م)',
+        initials: 'ع ع',
+        color: 'bg-teal-100 text-teal-800',
+        defaultService: 'زراعة الأسنان الفورية'
+      },
+      {
+        id: 'doc-2',
+        name: 'د. سارة القحطاني',
+        specialty: 'أخصائية تقويم الأسنان الشفاف والمعدني',
+        experience: 'خبرة 10 سنوات',
+        shift: 'الفترتان الصباحية والمسائية',
+        initials: 'س ق',
+        color: 'bg-amber-100 text-amber-800',
+        defaultService: 'تقويم الأسنان الشفاف'
+      },
+      {
+        id: 'doc-3',
+        name: 'د. فيصل الحربي',
+        specialty: 'أخصائي تجميل الأسنان والفينير',
+        experience: 'خبرة 11 سنة',
+        shift: 'الفترة المسائية (4:00 م - 10:00 م)',
+        initials: 'ف ح',
+        color: 'bg-sky-100 text-sky-800',
+        defaultService: 'ابتسامة هوليوود والفينير'
+      },
+      {
+        id: 'doc-4',
+        name: 'د. نورة الدوسري',
+        specialty: 'أخصائية طب أسنان الأطفال',
+        experience: 'خبرة 8 سنوات',
+        shift: 'الفترة الصباحية والمسائية',
+        initials: 'ن د',
+        color: 'bg-emerald-100 text-emerald-800',
+        defaultService: 'طب أسنان الأطفال الوقائي'
+      }
+    ];
+
+    // 4. Appointments State (Pre-populated with 1 sample confirmed booking + saved bookings)
+    let appointments = [
+      {
+        id: 'RYD-4910',
+        patientName: 'سعد بن عبدالعزيز المالكي',
+        patientPhone: '0554128890',
+        service: 'تبييض الأسنان بالليزر',
+        doctor: 'د. فيصل الحربي',
+        dateLabel: 'غداً الخميس',
+        timeSlot: '6:00 م',
+        status: 'confirmed', // 'confirmed' | 'pending'
+        notes: 'تنظيف جير قبل التبييض'
+      }
+    ];
+
+    // Booking selection state
+    let selectedDateLabel = '';
+    let selectedShift = 'evening';
+    let selectedTimeSlot = '6:00 م';
+
+    // 5. Initialize App on Load
+    document.addEventListener('DOMContentLoaded', () => {
+      applyClinicCustomization();
+      renderHomePreviews();
+      renderServices('all');
+      renderDoctors();
+      initBookingForm();
+      renderAppointmentsViews();
+      navigateTo('home');
+      lucide.createIcons();
+    });
+
+    // Apply URL Parameters across the entire UI
+    function applyClinicCustomization() {
+      document.title = `${clinicConfig.name} | البوابة الإلكترونية وحجز المواعيد`;
+      
+      document.getElementById('nav-clinic-name').textContent = clinicConfig.name;
+      document.getElementById('nav-clinic-district').querySelector('span').textContent = clinicConfig.district;
+      
+      document.getElementById('hero-rating').textContent = clinicConfig.rating;
+      document.getElementById('hero-reviews').textContent = clinicConfig.reviews;
+      document.getElementById('hero-district').textContent = clinicConfig.district;
+      document.getElementById('reviews-section-rating').textContent = clinicConfig.rating;
+
+      document.getElementById('footer-clinic-name').textContent = clinicConfig.name;
+      document.getElementById('footer-copy-name').textContent = clinicConfig.name;
+      document.getElementById('footer-clinic-address').querySelector('span').textContent = `${clinicConfig.district} - المملكة العربية السعودية`;
+
+      const waUrl = `https://wa.me/${clinicConfig.phone}?text=${encodeURIComponent(`السلام عليكم ${clinicConfig.name}، أرغب بالاستفسار وحجز موعد.`)}`;
+      document.getElementById('hero-whatsapp-btn').href = waUrl;
+      document.getElementById('floating-wa-btn').href = waUrl;
+    }
+
+    // 6. Client-Side SPA Router
+    function navigateTo(viewName) {
+      // Hide all views
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      
+      // Show target view
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.add('active');
+
+      // Update Desktop Nav active states
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === viewName) {
+          btn.classList.add('bg-white', 'text-brand', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'hover:text-slate-900');
+        } else {
+          btn.classList.remove('bg-white', 'text-brand', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'hover:text-slate-900');
+        }
+      });
+
+      // Update Mobile Nav active states
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        if (btn.dataset.nav === viewName) {
+          btn.classList.add('bg-teal-50', 'text-brand');
+          btn.classList.remove('text-slate-700');
+        } else {
+          btn.classList.remove('bg-teal-50', 'text-brand');
+          btn.classList.add('text-slate-700');
+        }
+      });
+
+      // Close mobile drawer if open
+      document.getElementById('mobile-menu').classList.add('hidden');
+
+      // Smooth scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    // 7. Render Home Previews
+    function renderHomePreviews() {
+      const servicesPreview = document.getElementById('home-services-preview');
+      servicesPreview.innerHTML = servicesData.slice(0, 3).map(srv => `
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-teal-300 transition-all flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-12 h-12 rounded-2xl bg-brand-mint text-brand flex items-center justify-center">
+                <i data-lucide="${srv.icon}" class="w-6 h-6"></i>
+              </div>
+              <span class="text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200/70 px-3 py-1 rounded-full">${srv.badge}</span>
+            </div>
+            <h4 class="font-bold text-lg text-slate-900 mb-2">${srv.title}</h4>
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">${srv.description}</p>
+          </div>
+          <button onclick="startBookingWithService('${srv.title}')" class="w-full py-2.5 px-4 rounded-xl bg-slate-50 hover:bg-brand text-brand hover:text-white font-bold text-sm transition-colors flex items-center justify-center gap-2">
+            <span>احجز هذه الخدمة</span>
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+
+      const doctorsPreview = document.getElementById('home-doctors-preview');
+      doctorsPreview.innerHTML = doctorsData.map(doc => `
+        <div class="bg-slate-50/80 rounded-2xl p-5 border border-slate-200/80 hover:bg-white hover:shadow-md transition-all text-center">
+          <div class="w-16 h-16 rounded-2xl ${doc.color} font-bold text-xl flex items-center justify-center mx-auto mb-3 shadow-sm">
+            ${doc.initials}
+          </div>
+          <h4 class="font-bold text-base text-slate-900">${doc.name}</h4>
+          <p class="text-xs text-brand font-semibold mt-1 line-clamp-1">${doc.specialty}</p>
+          <p class="text-xs text-slate-500 mt-1">${doc.experience}</p>
+          <button onclick="startBookingWithDoctor('${doc.name}', '${doc.defaultService}')" class="mt-4 w-full py-2 px-3 rounded-xl bg-white border border-slate-200 hover:border-brand hover:text-brand text-xs font-bold text-slate-700 transition-colors">
+            حجز موعد مع الطبيب
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // 8. Render Full Services View & Filtering
+    function renderServices(category) {
+      const grid = document.getElementById('services-grid');
+      const filtered = category === 'all' ? servicesData : servicesData.filter(s => s.category === category);
+
+      grid.innerHTML = filtered.map(srv => `
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-lg hover:border-teal-300 transition-all flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-12 h-12 rounded-2xl bg-brand-mint text-brand flex items-center justify-center">
+                <i data-lucide="${srv.icon}" class="w-6 h-6"></i>
+              </div>
+              <span class="text-xs font-bold bg-teal-50 text-brand border border-teal-100 px-3 py-1 rounded-full">${srv.badge}</span>
+            </div>
+            <h3 class="font-bold text-lg text-slate-900 mb-1.5">${srv.title}</h3>
+            <p class="text-xs text-slate-400 flex items-center gap-1.5 mb-3">
+              <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+              <span>مدة الجلسة: ${srv.duration}</span>
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed mb-6">${srv.description}</p>
+          </div>
+          <button onclick="startBookingWithService('${srv.title}')" class="w-full py-3 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-sm transition-colors flex items-center justify-center gap-2 shadow-sm">
+            <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+            <span>احجز هذه الخدمة</span>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function filterServices(category) {
+      document.querySelectorAll('.service-tab').forEach(tab => {
+        if (tab.dataset.cat === category) {
+          tab.className = 'service-tab px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all bg-brand text-white shadow-sm';
+        } else {
+          tab.className = 'service-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-white text-slate-600 border border-slate-200 hover:border-brand';
+        }
+      });
+      renderServices(category);
+    }
+
+    // 9. Render Full Doctors View
+    function renderDoctors() {
+      const grid = document.getElementById('doctors-grid');
+      grid.innerHTML = doctorsData.map(doc => `
+        <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm hover:shadow-md transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div class="flex items-start gap-4">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl ${doc.color} font-bold text-2xl flex items-center justify-center shrink-0 shadow-sm">
+              ${doc.initials}
+            </div>
+            <div class="space-y-1.5">
+              <span class="inline-block bg-slate-100 text-slate-700 text-xs font-bold px-2.5 py-0.5 rounded-lg">${doc.experience}</span>
+              <h3 class="font-bold text-lg sm:text-xl text-slate-900">${doc.name}</h3>
+              <p class="text-sm font-semibold text-brand">${doc.specialty}</p>
+              <p class="text-xs text-slate-500 flex items-center gap-1.5 pt-1">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i>
+                <span>أوقات التواجد: ${doc.shift}</span>
+              </p>
+            </div>
+          </div>
+
+          <button onclick="startBookingWithDoctor('${doc.name}', '${doc.defaultService}')" class="w-full sm:w-auto bg-brand hover:bg-brand-hover text-white font-bold text-sm px-5 py-3 rounded-xl transition-colors shrink-0 flex items-center justify-center gap-2">
+            <i data-lucide="calendar-check" class="w-4 h-4"></i>
+            <span>احجز مع الطبيب</span>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // 10. Pre-fill Helpers from Services/Doctors
+    function startBookingWithService(serviceTitle) {
+      resetBookingForm();
+      const select = document.getElementById('book-service');
+      select.value = serviceTitle;
+      navigateTo('booking');
+      showToast(`تم اختيار خدمة: ${serviceTitle}`);
+    }
+
+    function startBookingWithDoctor(doctorName, defaultService) {
+      resetBookingForm();
+      document.getElementById('book-doctor').value = doctorName;
+      if (defaultService) {
+        document.getElementById('book-service').value = defaultService;
+      }
+      navigateTo('booking');
+      showToast(`تم اختيار الطبيب: ${doctorName}`);
+    }
+
+    // 11. Interactive Booking Portal Logic
+    function initBookingForm() {
+      // Populate Services dropdown
+      const srvSelect = document.getElementById('book-service');
+      srvSelect.innerHTML = servicesData.map(s => `<option value="${s.title}">${s.title}</option>`).join('');
+
+      // Populate Doctors dropdown
+      const docSelect = document.getElementById('book-doctor');
+      docSelect.innerHTML = `<option value="أي طبيب متاح">أي طبيب متاح في الموعد</option>` +
+        doctorsData.map(d => `<option value="${d.name}">${d.name} (${d.specialty.split(' ')[1] || 'أسنان'})</option>`).join('');
+
+      // Generate next 7 days in Arabic (skipping Friday if desired, or showing status)
+      const daysAr = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+      const monthsAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      
+      const dateContainer = document.getElementById('date-cards-container');
+      let dateButtonsHtml = '';
+      let validDaysAdded = 0;
+      let offset = 0;
+
+      while (validDaysAdded < 7 && offset < 12) {
+        const d = new Date();
+        d.setDate(d.getDate() + offset);
+        offset++;
+
+        // Skip Friday (5) to match Riyadh clinic working days
+        if (d.getDay() === 5) continue;
+
+        const dayName = validDaysAdded === 0 ? 'اليوم' : (validDaysAdded === 1 ? 'غداً' : daysAr[d.getDay()]);
+        const dateStr = `${d.getDate()} ${monthsAr[d.getMonth()]}`;
+        const fullLabel = `${dayName} (${dateStr})`;
+
+        if (validDaysAdded === 0) selectedDateLabel = fullLabel;
+
+        dateButtonsHtml += `
+          <button type="button" onclick="selectDate(this, '${fullLabel}')" class="date-pill p-2.5 rounded-xl border text-center transition-all ${validDaysAdded === 0 ? 'border-brand bg-brand-mint text-brand font-bold ring-2 ring-teal-500/20' : 'border-slate-200 bg-white text-slate-700 hover:border-brand'}">
+            <span class="block text-xs font-bold">${dayName}</span>
+            <span class="block text-[11px] opacity-80 mt-0.5">${dateStr}</span>
+          </button>
+        `;
+        validDaysAdded++;
+      }
+      dateContainer.innerHTML = dateButtonsHtml;
+
+      // Render default evening time slots
+      selectShift('evening');
+    }
+
+    function selectDate(btnEl, label) {
+      selectedDateLabel = label;
+      document.querySelectorAll('.date-pill').forEach(el => {
+        el.className = 'date-pill p-2.5 rounded-xl border text-center transition-all border-slate-200 bg-white text-slate-700 hover:border-brand';
+      });
+      btnEl.className = 'date-pill p-2.5 rounded-xl border text-center transition-all border-brand bg-brand-mint text-brand font-bold ring-2 ring-teal-500/20';
+    }
+
+    function selectShift(shift) {
+      selectedShift = shift;
+      const morningBtn = document.getElementById('shift-morning-btn');
+      const eveningBtn = document.getElementById('shift-evening-btn');
+
+      if (shift === 'morning') {
+        morningBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-brand shadow-sm';
+        eveningBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600';
+      } else {
+        eveningBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-brand shadow-sm';
+        morningBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600';
+      }
+
+      const slots = shift === 'morning'
+        ? ['9:30 ص', '10:00 ص', '10:30 ص', '11:00 ص', '11:30 ص', '12:00 م']
+        : ['4:30 م', '5:15 م', '6:00 م', '7:00 م', '8:15 م', '9:00 م'];
+
+      selectedTimeSlot = slots[2];
+      const container = document.getElementById('time-slots-container');
+      container.innerHTML = slots.map((slot, idx) => `
+        <button type="button" onclick="selectTimeSlot(this, '${slot}')" class="time-pill py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-bold transition-all ${idx === 2 ? 'border-brand bg-brand text-white shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:border-brand'}">
+          ${slot}
+        </button>
+      `).join('');
+    }
+
+    function selectTimeSlot(btnEl, slot) {
+      selectedTimeSlot = slot;
+      document.querySelectorAll('.time-pill').forEach(el => {
+        el.className = 'time-pill py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-bold transition-all border-slate-200 bg-white text-slate-700 hover:border-brand';
+      });
+      btnEl.className = 'time-pill py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-bold transition-all border-brand bg-brand text-white shadow-sm';
+    }
+
+    function handleBookingSubmit(e) {
+      e.preventDefault();
+
+      const patientName = document.getElementById('book-name').value.trim();
+      const patientPhone = document.getElementById('book-phone').value.trim();
+      const service = document.getElementById('book-service').value;
+      const doctor = document.getElementById('book-doctor').value;
+      const notes = document.getElementById('book-notes').value.trim();
+
+      // Basic Saudi mobile validation
+      if (!/^05\d{8}$/.test(patientPhone)) {
+        showToast('يرجى إدخال رقم جوال سعودي صحيح يبدأ بـ 05 ومكون من 10 أرقام', 'error');
+        return;
+      }
+
+      const refCode = `RYD-${Math.floor(1000 + Math.random() * 9000)}`;
+      const newBooking = {
+        id: refCode,
+        patientName,
+        patientPhone,
+        service,
+        doctor,
+        dateLabel: selectedDateLabel,
+        timeSlot: selectedTimeSlot,
+        status: 'pending',
+        notes
+      };
+
+      appointments.unshift(newBooking);
+      renderAppointmentsViews();
+
+      // Populate Digital Ticket
+      document.getElementById('ticket-ref').textContent = `#${refCode}`;
+      document.getElementById('ticket-patient').textContent = patientName;
+      document.getElementById('ticket-phone').textContent = patientPhone;
+      document.getElementById('ticket-service').textContent = service;
+      document.getElementById('ticket-doctor').textContent = doctor;
+      document.getElementById('ticket-datetime').textContent = `${selectedDateLabel} — الساعة ${selectedTimeSlot}`;
+
+      const waMsg = `السلام عليكم ${clinicConfig.name}،\nقمت بحجز موعد إلكتروني عبر الموقع:\n• رقم الحجز: #${refCode}\n• الاسم: ${patientName}\n• الخدمة: ${service}\n• الطبيب: ${doctor}\n• الموعد: ${selectedDateLabel} الساعة ${selectedTimeSlot}`;
+      document.getElementById('ticket-wa-confirm').href = `https://wa.me/${clinicConfig.phone}?text=${encodeURIComponent(waMsg)}`;
+
+      // Toggle Form -> Ticket
+      document.getElementById('booking-form-card').classList.add('hidden');
+      document.getElementById('booking-ticket-card').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function resetBookingForm() {
+      document.getElementById('appointment-form').reset();
+      document.getElementById('booking-ticket-card').classList.add('hidden');
+      document.getElementById('booking-form-card').classList.remove('hidden');
+    }
+
+    // 12. Render My Appointments & Reception Dashboard Views
+    function renderAppointmentsViews() {
+      // Update Badges & KPIs
+      const total = appointments.length;
+      const pending = appointments.filter(a => a.status === 'pending').length;
+
+      document.getElementById('nav-badge-count').textContent = total;
+      document.getElementById('mobile-badge-count').textContent = total;
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-pending').textContent = pending;
+
+      // Render Patient Cards (Tab A)
+      const patientList = document.getElementById('patient-appointments-list');
+      if (appointments.length === 0) {
+        patientList.innerHTML = `<div class="col-span-2 bg-white p-8 rounded-2xl text-center text-slate-500">لا توجد مواعيد مسجلة حالياً.</div>`;
+      } else {
+        patientList.innerHTML = appointments.map(app => {
+          const isConfirmed = app.status === 'confirmed';
+          return `
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="font-bold text-xs bg-slate-100 text-slate-700 px-3 py-1 rounded-lg">#${app.id}</span>
+                  <span class="text-xs font-bold px-3 py-1 rounded-full ${isConfirmed ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
+                    ${isConfirmed ? '✓ مؤكد من العيادة' : '⏳ بانتظار تأكيد الاستقبال'}
+                  </span>
+                </div>
+                <h4 class="font-bold text-lg text-slate-900">${app.service}</h4>
+                <p class="text-sm text-brand font-semibold mt-0.5">${app.doctor}</p>
+                
+                <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
+                  <p class="flex items-center gap-2"><i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i> المراجع: <strong>${app.patientName}</strong></p>
+                  <p class="flex items-center gap-2"><i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i> الموعد: <strong>${app.dateLabel} — ${app.timeSlot}</strong></p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 pt-2">
+                <a href="https://wa.me/${clinicConfig.phone}?text=${encodeURIComponent(`استفسار بخصوص الحجز رقم #${app.id}`)}" target="_blank" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs text-center transition-colors">
+                  تواصل واتساب
+                </a>
+                <button onclick="cancelAppointment('${app.id}')" class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition-colors">
+                  إلغاء الموعد
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Reception Table (Tab B)
+      const tbody = document.getElementById('reception-table-body');
+      tbody.innerHTML = appointments.map(app => {
+        const isConfirmed = app.status === 'confirmed';
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-4 px-4 font-bold text-slate-900">#${app.id}</td>
+            <td class="py-4 px-4 font-semibold text-slate-800">${app.patientName}</td>
+            <td class="py-4 px-4 text-slate-600" dir="ltr">${app.patientPhone}</td>
+            <td class="py-4 px-4">
+              <span class="block font-bold text-brand text-xs">${app.service}</span>
+              <span class="block text-xs text-slate-500">${app.doctor}</span>
+            </td>
+            <td class="py-4 px-4 text-xs font-semibold text-slate-700">
+              ${app.dateLabel}<br><span class="text-brand">${app.timeSlot}</span>
+            </td>
+            <td class="py-4 px-4">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${isConfirmed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${isConfirmed ? 'مؤكد' : 'قيد الانتظار'}
+              </span>
+            </td>
+            <td class="py-4 px-4">
+              <button onclick="toggleReceptionConfirm('${app.id}')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${isConfirmed ? 'bg-slate-100 text-slate-600 hover:bg-slate-200' : 'bg-brand text-white hover:bg-brand-hover shadow-sm'}">
+                ${isConfirmed ? 'إلغاء التأكيد' : 'تأكيد الموعد ✓'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function switchPortalMode(mode) {
+      const patientTab = document.getElementById('tab-patient-mode');
+      const receptionTab = document.getElementById('tab-reception-mode');
+      const patientView = document.getElementById('portal-patient-view');
+      const receptionView = document.getElementById('portal-reception-view');
+
+      if (mode === 'patient') {
+        patientTab.className = 'px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-white text-brand shadow-sm flex items-center gap-2';
+        receptionTab.className = 'px-5 py-2.5 rounded-xl text-sm font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-2';
+        patientView.classList.remove('hidden');
+        receptionView.classList.add('hidden');
+      } else {
+        receptionTab.className = 'px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-white text-brand shadow-sm flex items-center gap-2';
+        patientTab.className = 'px-5 py-2.5 rounded-xl text-sm font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-2';
+        receptionView.classList.remove('hidden');
+        patientView.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function toggleReceptionConfirm(id) {
+      const target = appointments.find(a => a.id === id);
+      if (target) {
+        target.status = target.status === 'confirmed' ? 'pending' : 'confirmed';
+        renderAppointmentsViews();
+        showToast(target.status === 'confirmed' ? `تم تأكيد الحجز #${id} بنجاح` : `تم تغيير حالة الحجز #${id} إلى قيد الانتظار`);
+      }
+    }
+
+    function cancelAppointment(id) {
+      appointments = appointments.filter(a => a.id !== id);
+      renderAppointmentsViews();
+      showToast(`تم إلغاء الموعد #${id}`);
+    }
+
+    // 13. Custom Non-Blocking Toast Notification
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-semibold text-white transition-all transform translate-y-0 ${type === 'error' ? 'bg-rose-600' : 'bg-slate-900'}`;
+      toast.innerHTML = `
+        <i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 ${type === 'error' ? 'text-white' : 'text-teal-400'} shrink-0"></i>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
