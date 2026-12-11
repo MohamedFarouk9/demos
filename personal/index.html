@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مكتب النخبة للمحاماة والاستشارات القانونية | حجز الاستشارات</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Font: IBM Plex Sans Arabic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Arabic"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --primary: #0F172A;
+      --accent: #B45309;
+      --accent-hover: #92400E;
+      --accent-soft: #FFFBEB;
+      --accent-border: #FDE68A;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+
+    /* Dynamic Theme Utility Classes */
+    .bg-theme-primary { background-color: var(--primary); }
+    .text-theme-primary { color: var(--primary); }
+    .bg-theme-accent { background-color: var(--accent); }
+    .hover\:bg-theme-accent-hover:hover { background-color: var(--accent-hover); }
+    .text-theme-accent { color: var(--accent); }
+    .bg-theme-soft { background-color: var(--accent-soft); }
+    .border-theme-accent { border-color: var(--accent); }
+    .border-theme-soft { border-color: var(--accent-border); }
+
+    /* Smooth SPA View Transitions */
+    .view-section {
+      display: none;
+      animation: fadeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- Toast Notification Container (Replaces alert) -->
+  <div id="toast-container" class="fixed top-24 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Discreet Top-Bar: Quick Niche Switcher -->
+  <div class="bg-slate-950 text-slate-300 border-b border-slate-800 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="font-semibold text-slate-400">معاينة سريعة للنيش:</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="switch-law" onclick="switchPreset('law')" class="px-3 py-1 rounded-lg font-bold transition-all">
+          محاماة
+        </button>
+        <button id="switch-fitness" onclick="switchPreset('fitness')" class="px-3 py-1 rounded-lg font-bold transition-all">
+          فيتنس وجيم
+        </button>
+        <button id="switch-consultant" onclick="switchPreset('consultant')" class="px-3 py-1 rounded-lg font-bold transition-all">
+          استشارات
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Glassmorphic Navbar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between py-3 gap-3">
+
+        <!-- Brand Logo & Dynamic Name -->
+        <button onclick="navigateTo('home')" class="flex items-center gap-3 text-right group focus:outline-none min-w-0">
+          <div id="nav-brand-icon-wrap" class="w-11 h-11 rounded-2xl bg-theme-primary text-white flex items-center justify-center shadow-md shrink-0 transition-colors">
+            <i id="nav-brand-icon" data-lucide="scale" class="w-6 h-6"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 id="nav-brand-name" class="font-bold text-sm sm:text-base lg:text-lg text-slate-900 leading-tight truncate">
+              مكتب النخبة للمحاماة والاستشارات القانونية
+            </h1>
+            <p class="text-xs text-slate-500 flex items-center gap-1 mt-0.5 truncate">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-theme-accent shrink-0"></i>
+              <span id="nav-brand-area">مدينة نصر، القاهرة</span>
+            </p>
+          </div>
+        </button>
+
+        <!-- Desktop SPA Navigation -->
+        <nav class="hidden xl:flex items-center gap-1 bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/70">
+          <button data-nav="home" onclick="navigateTo('home')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all">
+            الرئيسية
+          </button>
+          <button data-nav="services" onclick="navigateTo('services')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all">
+            الخدمات والباقات
+          </button>
+          <button data-nav="results" onclick="navigateTo('results')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all">
+            سابقة الأعمال والآراء
+          </button>
+          <button data-nav="booking" onclick="navigateTo('booking')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all">
+            حجز موعد
+          </button>
+          <button data-nav="admin" onclick="navigateTo('admin')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5">
+            <span>لوحة الإدارة</span>
+            <span id="nav-admin-badge" class="bg-theme-accent text-white text-xs px-2 py-0.5 rounded-full">3</span>
+          </button>
+        </nav>
+
+        <!-- CTA + Mobile Menu Button -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="navigateTo('booking')" class="hidden sm:inline-flex items-center gap-2 bg-theme-accent hover:bg-theme-accent-hover text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-md transition-all active:scale-95">
+            <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+            <span id="nav-cta-text">احجز استشارتك</span>
+          </button>
+
+          <button onclick="toggleMobileMenu()" class="xl:hidden p-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors" aria-label="القائمة">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden xl:hidden bg-white border-t border-slate-100 px-4 pt-2 pb-4 space-y-1.5 shadow-lg">
+      <button data-nav="home" onclick="navigateTo('home')" class="nav-btn-mobile w-full text-right px-4 py-3 rounded-xl text-sm font-semibold flex items-center justify-between">
+        <span>الرئيسية</span>
+        <i data-lucide="home" class="w-4 h-4"></i>
+      </button>
+      <button data-nav="services" onclick="navigateTo('services')" class="nav-btn-mobile w-full text-right px-4 py-3 rounded-xl text-sm font-semibold flex items-center justify-between">
+        <span>الخدمات والباقات</span>
+        <i data-lucide="briefcase" class="w-4 h-4"></i>
+      </button>
+      <button data-nav="results" onclick="navigateTo('results')" class="nav-btn-mobile w-full text-right px-4 py-3 rounded-xl text-sm font-semibold flex items-center justify-between">
+        <span>سابقة الأعمال والآراء</span>
+        <i data-lucide="award" class="w-4 h-4"></i>
+      </button>
+      <button data-nav="booking" onclick="navigateTo('booking')" class="nav-btn-mobile w-full text-right px-4 py-3 rounded-xl text-sm font-semibold flex items-center justify-between">
+        <span>حجز موعد / استشارة</span>
+        <i data-lucide="calendar-check" class="w-4 h-4"></i>
+      </button>
+      <button data-nav="admin" onclick="navigateTo('admin')" class="nav-btn-mobile w-full text-right px-4 py-3 rounded-xl text-sm font-semibold flex items-center justify-between">
+        <span>لوحة إدارة المواعيد</span>
+        <span id="mobile-admin-badge" class="bg-theme-accent text-white text-xs px-2.5 py-0.5 rounded-full">3</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN SPA VIEWS ==================== -->
+  <main class="flex-grow">
+
+    <!-- ==================== VIEW 1: HOME ==================== -->
+    <section id="view-home" class="view-section active">
+      <!-- Prestigious Hero Section -->
+      <div class="relative bg-theme-primary text-white overflow-hidden">
+        <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 26px 26px;"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 relative z-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+
+            <!-- Right Column: Copy & CTAs -->
+            <div class="lg:col-span-7 space-y-6">
+              <!-- Badges: Location + Experience -->
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="inline-flex items-center gap-1.5 bg-white/10 border border-white/20 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold">
+                  <i data-lucide="map-pin" class="w-4 h-4 text-amber-400"></i>
+                  <span id="hero-area">مدينة نصر، القاهرة</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 bg-theme-accent text-white px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow">
+                  <i data-lucide="award" class="w-4 h-4"></i>
+                  <span id="hero-exp">+12 سنة خبرة</span>
+                </span>
+              </div>
+
+              <h2 id="hero-headline" class="text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.25]">
+                تمثيل قانوني واستشارات احترافية تحمي أعمالك ومصالحك
+              </h2>
+
+              <p id="hero-subheadline" class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+                نقدم حلولاً قانونية متكاملة للأفراد والشركات بسرية تامة، مع إمكانية حجز استشارتك حضورياً في المكتب أو أونلاين بضغطة زر.
+              </p>
+
+              <!-- Action Buttons -->
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
+                <button onclick="navigateTo('booking')" class="inline-flex items-center justify-center gap-2.5 bg-theme-accent hover:bg-theme-accent-hover text-white font-bold px-7 py-4 rounded-2xl shadow-lg transition-all active:scale-95 text-base">
+                  <i data-lucide="calendar-check" class="w-5 h-5"></i>
+                  <span id="hero-cta-primary">احجز استشارتك الآن</span>
+                </button>
+
+                <a id="hero-whatsapp-btn" href="https://wa.me/201000000000" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/25 font-bold px-7 py-4 rounded-2xl transition-all text-base">
+                  <i data-lucide="message-circle" class="w-5 h-5 text-emerald-400"></i>
+                  <span>تواصل عبر واتساب</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Left Column: Trust Stats & Admin Preview Card -->
+            <div class="lg:col-span-5">
+              <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold bg-white/15 text-white px-3 py-1 rounded-full" id="hero-card-badge">موثوقية واحترافية</span>
+                  <span class="text-xs text-emerald-300 font-semibold flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    متاح الحجز هذا الأسبوع
+                  </span>
+                </div>
+
+                <h3 class="text-xl font-bold text-white" id="hero-card-title">أرقام تعكس ثقة عملائنا</h3>
+
+                <div id="hero-stats-list" class="space-y-3">
+                  <!-- Populated dynamically -->
+                </div>
+
+                <button onclick="navigateTo('admin')" class="w-full py-3 px-4 rounded-xl bg-white text-slate-900 hover:bg-slate-100 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors">
+                  <i data-lucide="layout-dashboard" class="w-4 h-4 text-theme-accent"></i>
+                  <span>معاينة لوحة إدارة المواعيد (لصاحب النشاط)</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Value / Trust Cards -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
+        <div id="home-trust-cards" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Quick Preview of Top Services -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="text-theme-accent font-bold text-sm">خدمات متخصصة</span>
+            <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">أبرز الخدمات والباقات</h3>
+          </div>
+          <button onclick="navigateTo('services')" class="inline-flex items-center gap-2 text-theme-accent bg-theme-soft border border-theme-soft hover:opacity-90 font-bold text-sm px-4 py-2.5 rounded-xl transition-all self-start sm:self-auto">
+            <span>عرض جميع الخدمات (6)</span>
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div id="home-services-preview" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: SERVICES & PACKAGES ==================== -->
+    <section id="view-services" class="view-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        <div class="max-w-3xl mb-10">
+          <span class="text-theme-accent font-bold text-sm">حلول مصممة لاحتياجاتك</span>
+          <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-1">الخدمات والباقات المتاحة</h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-2">اختر الخدمة أو الباقة المناسبة، واضغط على «احجز هذه الخدمة» ليتم تحديدها تلقائياً في نموذج الحجز.</p>
+        </div>
+
+        <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: TRACK RECORD & REVIEWS ==================== -->
+    <section id="view-results" class="view-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-14">
+
+        <!-- Case Studies / Transformations -->
+        <div>
+          <div class="max-w-3xl mb-8">
+            <span class="text-theme-accent font-bold text-sm">نتائج حقيقية على أرض الواقع</span>
+            <h2 id="results-heading" class="text-2xl sm:text-4xl font-bold text-slate-900 mt-1">سابقة الأعمال وأبرز النتائج</h2>
+          </div>
+
+          <div id="case-studies-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Client Testimonials -->
+        <div class="pt-6 border-t border-slate-200">
+          <div class="text-center max-w-2xl mx-auto mb-10">
+            <span class="text-theme-accent font-bold text-sm">تقييمات 5 نجوم</span>
+            <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">آراء عملائنا وتجاربهم</h3>
+          </div>
+
+          <div id="testimonials-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: BOOK CONSULTATION ==================== -->
+    <section id="view-booking" class="view-section">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+
+        <div class="text-center mb-8">
+          <span class="inline-flex items-center gap-1.5 bg-theme-soft text-theme-accent border border-theme-soft text-xs font-bold px-3.5 py-1.5 rounded-full mb-2">
+            <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
+            <span>حجز إلكتروني فوري</span>
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">احجز موعدك أو استشارتك</h2>
+          <p class="text-slate-500 text-sm mt-1">املأ البيانات التالية وسيتم إصدار رقم مرجعي لحجزك وتأكيده مباشرة عبر واتساب</p>
+        </div>
+
+        <!-- Booking Form Card -->
+        <div id="booking-form-card" class="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200/80 overflow-hidden">
+          <form id="consultation-form" onsubmit="handleBookingSubmit(event)" class="p-6 sm:p-10 space-y-6">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label for="book-name" class="block text-sm font-semibold text-slate-700 mb-2">الاسم الكامل <span class="text-rose-500">*</span></label>
+                <input id="book-name" type="text" required placeholder="مثال: كريم عبد الرحمن" class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-4 py-3 text-sm focus:border-slate-900 focus:bg-white focus:outline-none" />
+              </div>
+              <div>
+                <label for="book-phone" class="block text-sm font-semibold text-slate-700 mb-2">رقم الموبايل (واتساب) <span class="text-rose-500">*</span></label>
+                <input id="book-phone" type="tel" required dir="ltr" placeholder="010XXXXXXXX" class="w-full text-right rounded-xl border border-slate-300 bg-slate-50/60 px-4 py-3 text-sm focus:border-slate-900 focus:bg-white focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label for="book-service" class="block text-sm font-semibold text-slate-700 mb-2">الخدمة المطلوبة <span class="text-rose-500">*</span></label>
+                <select id="book-service" required class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-4 py-3 text-sm font-medium focus:border-slate-900 focus:bg-white focus:outline-none">
+                  <!-- Populated dynamically -->
+                </select>
+              </div>
+              <div>
+                <label for="book-session-type" class="block text-sm font-semibold text-slate-700 mb-2">نوع الجلسة <span class="text-rose-500">*</span></label>
+                <select id="book-session-type" required class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-4 py-3 text-sm font-medium focus:border-slate-900 focus:bg-white focus:outline-none">
+                  <option value="حضوري في المكتب/المقر">حضوري في المكتب / المقر</option>
+                  <option value="أونلاين عبر Zoom">أونلاين عبر Zoom</option>
+                  <option value="مكالمة هاتفية">مكالمة هاتفية</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label for="book-date" class="block text-sm font-semibold text-slate-700 mb-2">التاريخ المفضل <span class="text-rose-500">*</span></label>
+                <input id="book-date" type="date" required class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-4 py-3 text-sm font-medium focus:border-slate-900 focus:bg-white focus:outline-none" />
+              </div>
+              <div>
+                <label for="book-period" class="block text-sm font-semibold text-slate-700 mb-2">الفترة المفضلة <span class="text-rose-500">*</span></label>
+                <select id="book-period" required class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-4 py-3 text-sm font-medium focus:border-slate-900 focus:bg-white focus:outline-none">
+                  <option value="صباحاً (10 ص - 2 م)">صباحاً (10 ص - 2 م)</option>
+                  <option value="مساءً (4 م - 9 م)" selected>مساءً (4 م - 9 م)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="book-notes" class="block text-sm font-semibold text-slate-700 mb-2">نبذة مختصرة عن الموضوع / الهدف</label>
+              <textarea id="book-notes" rows="3" placeholder="اكتب تفاصيل مختصرة تساعدنا في التحضير للجلسة..." class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-4 py-3 text-sm focus:border-slate-900 focus:bg-white focus:outline-none"></textarea>
+            </div>
+
+            <button type="submit" class="w-full bg-theme-accent hover:bg-theme-accent-hover text-white font-bold py-4 px-6 rounded-2xl shadow-lg transition-all active:scale-[0.99] flex items-center justify-center gap-2 text-base">
+              <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+              <span>تأكيد حجز الموعد الآن</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Confirmation Ticket Card (Hidden until submit) -->
+        <div id="booking-ticket-card" class="hidden bg-white rounded-3xl shadow-xl border-2 border-theme-soft overflow-hidden">
+          <div class="bg-theme-primary text-white p-6 sm:p-8 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-white/15 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="check-circle" class="w-9 h-9 text-emerald-400"></i>
+            </div>
+            <h3 class="text-2xl font-bold">تم تسجيل طلب الحجز بنجاح!</h3>
+            <p class="text-slate-300 text-sm mt-1">تمت إضافة الحجز تلقائياً إلى لوحة الإدارة</p>
+            <div id="ticket-ref" class="inline-block bg-white text-slate-900 font-bold text-lg px-5 py-1.5 rounded-xl mt-4 tracking-wider">
+              #CON-4821
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-8 space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-5 rounded-2xl border border-slate-200/70 text-sm">
+              <div>
+                <span class="text-slate-400 block text-xs">الاسم</span>
+                <span id="ticket-name" class="font-bold text-slate-900">---</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-xs">رقم الموبايل</span>
+                <span id="ticket-phone" dir="ltr" class="font-bold text-slate-900">---</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-xs">الخدمة المختارة</span>
+                <span id="ticket-service" class="font-bold text-theme-accent">---</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-xs">نوع الجلسة</span>
+                <span id="ticket-session" class="font-bold text-slate-900">---</span>
+              </div>
+              <div class="sm:col-span-2 pt-2 border-t border-slate-200">
+                <span class="text-slate-400 block text-xs">الموعد المفضل</span>
+                <span id="ticket-datetime" class="font-bold text-slate-900">---</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+              <a id="ticket-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-5 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-md">
+                <i data-lucide="message-circle" class="w-5 h-5"></i>
+                <span>تأكيد الحجز عبر واتساب</span>
+              </a>
+              <button onclick="navigateTo('admin')" class="flex-1 bg-theme-primary hover:opacity-90 text-white font-bold py-3.5 px-5 rounded-xl flex items-center justify-center gap-2 transition-opacity">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span>عرض في لوحة الإدارة</span>
+              </button>
+            </div>
+
+            <div class="text-center">
+              <button onclick="resetBookingForm()" class="text-sm text-theme-accent hover:underline font-bold">
+                + حجز موعد آخر
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: ADMIN DASHBOARD ==================== -->
+    <section id="view-admin" class="view-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8">
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-theme-accent font-bold text-sm">نظام إدارة العملاء والمواعيد</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">لوحة إدارة المواعيد</h2>
+            <p class="text-slate-500 text-sm mt-1">متابعة فورية لطلبات الحجز الواردة من الموقع مع إمكانية التأكيد أو التواصل عبر واتساب بضغطة زر.</p>
+          </div>
+          <button onclick="navigateTo('booking')" class="bg-theme-accent hover:bg-theme-accent-hover text-white text-sm font-bold px-4 py-2.5 rounded-xl self-start sm:self-auto">
+            + إضافة حجز تجريبي
+          </button>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500">إجمالي الطلبات</p>
+              <p id="kpi-total" class="text-2xl font-bold text-slate-900 mt-1">3</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center">
+              <i data-lucide="inbox" class="w-6 h-6"></i>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500">بانتظار التأكيد</p>
+              <p id="kpi-pending" class="text-2xl font-bold text-amber-600 mt-1">1</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <i data-lucide="clock" class="w-6 h-6"></i>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500">مواعيد مؤكدة</p>
+              <p id="kpi-confirmed" class="text-2xl font-bold text-emerald-600 mt-1">2</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Table -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <h3 class="font-bold text-base text-slate-900">سجل طلبات الحجز والاستشارات</h3>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <button onclick="setAdminFilter('all')" data-filter="all" class="admin-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-900 text-white">الكل</button>
+              <button onclick="setAdminFilter('new')" data-filter="new" class="admin-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">جديد</button>
+              <button onclick="setAdminFilter('confirmed')" data-filter="confirmed" class="admin-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">مؤكد</button>
+              <button onclick="setAdminFilter('cancelled')" data-filter="cancelled" class="admin-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">ملغي</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-sm">
+              <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200/70">
+                <tr>
+                  <th class="py-3.5 px-4">المرجع</th>
+                  <th class="py-3.5 px-4">العميل</th>
+                  <th class="py-3.5 px-4">الخدمة ونوع الجلسة</th>
+                  <th class="py-3.5 px-4">الموعد المفضل</th>
+                  <th class="py-3.5 px-4">الحالة</th>
+                  <th class="py-3.5 px-4">إجراءات سريعة</th>
+                </tr>
+              </thead>
+              <tbody id="admin-table-body" class="divide-y divide-slate-100">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating WhatsApp Button (Bottom-Left) -->
+  <a id="floating-wa-btn" href="https://wa.me/201000000000" target="_blank" rel="noopener noreferrer" aria-label="تواصل واتساب" class="fixed bottom-5 left-5 z-40 bg-emerald-600 hover:bg-emerald-700 text-white p-3.5 sm:px-5 sm:py-3.5 rounded-full shadow-xl shadow-emerald-900/25 flex items-center gap-2 transition-transform hover:scale-105">
+    <i data-lucide="message-circle" class="w-6 h-6"></i>
+    <span class="hidden sm:inline font-bold text-sm">تواصل واتساب</span>
+  </a>
+
+  <!-- Footer -->
+  <footer class="bg-theme-primary text-slate-300 py-10 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="text-center sm:text-right">
+        <p class="text-white font-bold text-sm" id="footer-brand-name">مكتب النخبة للمحاماة والاستشارات القانونية</p>
+        <p class="text-slate-400 mt-1" id="footer-brand-area">مدينة نصر، القاهرة</p>
+      </div>
+      <span class="bg-white/10 text-white px-3.5 py-1.5 rounded-full border border-white/15">
+        نسخة عرض تجريبية تفاعلية — قابلة للتخصيص الكامل
+      </span>
+    </div>
+  </footer>
+
+  <!-- ==================== APPLICATION STATE & LOGIC ==================== -->
+  <script>
+    // 1. Read URL Parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const validTypes = ['law', 'fitness', 'consultant'];
+    const urlType = (urlParams.get('type') || '').toLowerCase();
+    let currentType = validTypes.includes(urlType) ? urlType : 'law';
+
+    // 2. Comprehensive Niche Presets
+    const PRESETS = {
+      law: {
+        defaultName: 'مكتب النخبة للمحاماة والاستشارات القانونية',
+        icon: 'scale',
+        ctaText: 'احجز استشارتك القانونية',
+        colors: { primary: '#0F172A', accent: '#B45309', accentHover: '#92400E', soft: '#FFFBEB', border: '#FDE68A' },
+        heroHeadline: 'تمثيل قانوني واستشارات احترافية تحمي أعمالك ومصالحك',
+        heroSub: 'نقدم حلولاً قانونية متكاملة للأفراد والشركات بسرية تامة ودقة عالية، مع إمكانية حجز استشارتك حضورياً في المكتب أو أونلاين بضغطة زر.',
+        cardBadge: 'مكتب محاماة معتمد',
+        cardTitle: 'خبرة قانونية موثوقة',
+        stats: [
+          { icon: 'briefcase', title: '+450 قضية واستشارة ناجحة', sub: 'في القضايا التجارية والعقارية والمدنية' },
+          { icon: 'lock', title: 'نسبة التزام وسرية 100%', sub: 'حماية كاملة لبيانات ومستندات الموكلين' },
+          { icon: 'building-2', title: 'خدمة الأفراد والشركات', sub: 'تمثيل قانوني مستمر وتأسيس شركات' }
+        ],
+        trustCards: [
+          { icon: 'shield-check', title: 'حماية قانونية استباقية', desc: 'نراجع عقودك بدقة قبل التوقيع لتجنب أي نزاعات مستقبلية.' },
+          { icon: 'clock', title: 'سرعة في الإنجاز والمتابعة', desc: 'تقارير دورية واضحة حول موقف قضاياك وإجراءاتك القانونية.' },
+          { icon: 'video', title: 'استشارات حضورية وأونلاين', desc: 'مرونة كاملة في حجز الجلسات داخل المكتب أو عبر Zoom.' }
+        ],
+        services: [
+          { title: 'تأسيس الشركات والقضايا التجارية', meta: 'بدءاً من 3,500 ج.م', icon: 'building', desc: 'تأسيس شركات المساهمة وذات المسؤولية المحدودة واستخراج التراخيص والسجل التجاري.' },
+          { title: 'صياغة ومراجعة العقود', meta: 'بدءاً من 1,500 ج.م', icon: 'file-signature', desc: 'صياغة عقود الشراكة والبيع والتوريد والتوظيف بما يضمن حقوقك القانونية بالكامل.' },
+          { title: 'القضايا العقارية والشهر العقاري', meta: 'حسب نوع الإجراء', icon: 'home', desc: 'فحص الملكية، تسجيل العقارات، ومنازعات الإيجارات والتمليك للمطورين والأفراد.' },
+          { title: 'التحكيم وتسوية النزاعات', meta: 'جلسة تقييم: 1,000 ج.م', icon: 'scale', desc: 'تسوية النزاعات التجارية والمدنية ودياً أو أمام هيئات التحكيم المعتمدة.' },
+          { title: 'القضايا العمالية', meta: 'استشارة: 800 ج.م', icon: 'users', desc: 'إعداد لوائح العمل الداخلية للشركات والتمثيل القانوني في المنازعات العمالية.' },
+          { title: 'الاستشارات القانونية المستمرة للشركات', meta: 'باقة شهرية من 5,000 ج.م', icon: 'shield', desc: 'إدارة قانونية خارجية متكاملة لشركتك لمتابعة العقود والضرائب والمنازعات.' }
+        ],
+        resultsHeading: 'سابقة الأعمال وأبرز القضايا',
+        caseStudies: [
+          { tag: 'قضية تجارية', title: 'تسوية نزاع شراكة بقيمة 4.2 مليون ج.م', desc: 'تمت التسوية الودية واسترداد كامل حقوق الموكل خلال 45 يوماً دون إطالة أمد التقاضي.' },
+          { tag: 'تأسيس شركات', title: 'هيكلة وتأسيس 18 شركة ناشئة ومتوسطة', desc: 'إتمام كافة إجراءات التأسيس وعقود المؤسسين في أقل من أسبوع عمل لكل شركة.' },
+          { tag: 'عقارات', title: 'تأمين وفحص قانوني لصفقة أراضٍ تجارية', desc: 'كشف ثغرات في تسلسل الملكية وحماية المشتري قبل سداد الدفعة الأولى.' }
+        ],
+        testimonials: [
+          { name: 'م. شريف المنصوري', role: 'مدير شركة مقاولات', text: '"أكثر مكتب محاماة منظم تعاملت معه. صاغوا لنا كل عقود المقاولات والباطن بدقة ممتازة."' },
+          { name: 'أ. هالة عبد الفتاح', role: 'صاحبة براند تجاري', text: '"ساعدوني في تأسيس الشركة وتسجيل العلامة التجارية في وقت قياسي وبشفافية تامة في الأتعاب."' },
+          { name: 'د. وائل الشاذلي', role: 'مستثمر عقاري', text: '"الاستشارة الأونلاين وفرت عليّ وقتاً كبيراً وحصلت على رأي قانوني واضح ومباشر."' }
+        ],
+        sampleBookings: [
+          { id: 'CON-4102', name: 'طارق محمود السعدني', phone: '01012345678', service: 'تأسيس الشركات والقضايا التجارية', sessionType: 'حضوري في المكتب/المقر', date: getOffsetDate(1), period: 'صباحاً (10 ص - 2 م)', status: 'confirmed' },
+          { id: 'CON-4115', name: 'شركة الأفق للتوريدات', phone: '01198765432', service: 'صياغة ومراجعة العقود', sessionType: 'أونلاين عبر Zoom', date: getOffsetDate(1), period: 'مساءً (4 م - 9 م)', status: 'new' },
+          { id: 'CON-4120', name: 'إيهاب فؤاد', phone: '01244556677', service: 'القضايا العقارية والشهر العقاري', sessionType: 'مكالمة هاتفية', date: getOffsetDate(2), period: 'مساءً (4 م - 9 م)', status: 'confirmed' }
+        ]
+      },
+      fitness: {
+        defaultName: 'كابتن أحمد منصور — للتدريب الشخصي',
+        icon: 'dumbbell',
+        ctaText: 'احجز باقتك التدريبية',
+        colors: { primary: '#111827', accent: '#059669', accentHover: '#047857', soft: '#ECFDF5', border: '#A7F3D0' },
+        heroHeadline: 'حقق أفضل فورمة في حياتك بخطة تدريب وتغذية مخصصة لك',
+        heroSub: 'برامج عملية مبنية على أسس علمية لحرق الدهون وبناء العضلات بدون حرمان، مع متابعة أسبوعية دقيقة سواء في الجيم أو أونلاين.',
+        cardBadge: 'مدرب معتمد دولياً',
+        cardTitle: 'نتائج حقيقية ومضمونة',
+        stats: [
+          { icon: 'flame', title: '+320 تحول جسدي ناجح', sub: 'خسارة دهون وبناء كتلة عضلية صافية' },
+          { icon: 'activity', title: 'متابعة أسبوعية دقيقة', sub: 'تحديث الخطة حسب استجابة جسمك' },
+          { icon: 'utensils', title: 'خطط تدريب وتغذية مخصصة', sub: 'تناسب يومك وميزانيتك وأكلك المفضل' }
+        ],
+        trustCards: [
+          { icon: 'target', title: 'خطة مفصلة على مقاسك', desc: 'لا توجد أنظمة كوبي بيست؛ كل خطة تُبنى حسب وزنك وهدفك ومواعيدك.' },
+          { icon: 'heart-pulse', title: 'تدريب آمن بدون إصابات', desc: 'تصحيح الأداء الحركي لكل تمرين وتأهيل المفاصل والظهر.' },
+          { icon: 'smartphone', title: 'متابعة مباشرة عبر واتساب', desc: 'رد سريع على كل استفساراتك اليومية في التمرين والأكل.' }
+        ],
+        services: [
+          { title: 'باقة التنشيف وحرق الدهون (3 شهور)', meta: '2,400 ج.م / 3 شهور', icon: 'flame', desc: 'برنامج متكامل لخسارة الدهون العنيدة مع الحفاظ على الكتلة العضلية ونشاطك اليومي.' },
+          { title: 'باقة الضخامة العضلية', meta: '2,200 ج.م / 3 شهور', icon: 'dumbbell', desc: 'جدول مقاومة احترافي ونظام غذائي عالي البروتين لزيادة الوزن العضلي الصافي.' },
+          { title: 'المتابعة الأونلاين الشاملة', meta: '950 ج.م / شهرياً', icon: 'smartphone', desc: 'متابعة أسبوعية للوزن والقياسات، مراجعة فيديوهات التمرين، وتعديل النظام الغذائي.' },
+          { title: 'برامج التغذية الرياضية المخصصة', meta: '650 ج.م / شهرياً', icon: 'apple', desc: 'نظام غذائي مرن محسوب السعرات والماكروز ببدائل اقتصادية وسهلة التحضير.' },
+          { title: 'التأهيل بعد الإصابات', meta: '1,500 ج.م / شهرياً', icon: 'heart-pulse', desc: 'تمارين تقوية وتأهيل حركي للعودة الآمنة للتمرين بعد إصابات الكتف والركبة والظهر.' },
+          { title: 'اشتراك الجيم الشهري / السنوي', meta: 'بدءاً من 750 ج.م', icon: 'award', desc: 'عضوية شاملة بأحدث الأجهزة مع جلسة قياس InBody مجانية وخطة بداية.' }
+        ],
+        resultsHeading: 'قصص نجاح وتحولات حقيقية',
+        caseStudies: [
+          { tag: 'تنشيف 12 أسبوع', title: 'خسارة 16 كجم دهون — عمر خالد', desc: 'تحول كامل في نسبة الدهون من 29% إلى 15% مع زيادة واضحة في القوة البدنية.' },
+          { tag: 'ضخامة عضلية', title: 'زيادة 7 كجم عضل صافي — يوسف هاني', desc: 'برنامج مقاومة 4 أيام أسبوعياً مع نظام تغذية مرن يناسب مواعيد الجامعة.' },
+          { tag: 'تأهيل ولياقة', title: 'التعافي من آلام أسفل الظهر — م. كريم', desc: 'تقوية عضلات الجذع والمرونة والعودة للتمرين بدون أي آلام خلال 8 أسابيع.' }
+        ],
+        testimonials: [
+          { name: 'عمر خالد', role: 'مشترك متابعة أونلاين', text: '"أول مرة ألتزم بدايت 3 شهور من غير ما أحس بحرمان. الكابتن متابع معايا خطوة بخطوة."' },
+          { name: 'سارة مجدي', role: 'مشتركة تغذية ولياقة', text: '"النظام الغذائي عملي جداً ومناسب لشغلي، وفرق معايا في المقاسات والطاقة من أول شهر."' },
+          { name: 'يوسف هاني', role: 'تدريب شخصي في الجيم', text: '"تصحيح التكنيك في التمرين فرق معايا جداً وتخلصت من وجع الكتف اللي كان بيوقفني."' }
+        ],
+        sampleBookings: [
+          { id: 'CON-5201', name: 'مصطفى جمال', phone: '01066778899', service: 'باقة التنشيف وحرق الدهون (3 شهور)', sessionType: 'أونلاين عبر Zoom', date: getOffsetDate(1), period: 'مساءً (4 م - 9 م)', status: 'new' },
+          { id: 'CON-5208', name: 'ندى أشرف', phone: '01122334455', service: 'برامج التغذية الرياضية المخصصة', sessionType: 'مكالمة هاتفية', date: getOffsetDate(1), period: 'صباحاً (10 ص - 2 م)', status: 'confirmed' },
+          { id: 'CON-5214', name: 'أحمد سامي', phone: '01288990011', service: 'اشتراك الجيم الشهري / السنوي', sessionType: 'حضوري في المكتب/المقر', date: getOffsetDate(2), period: 'مساءً (4 م - 9 م)', status: 'confirmed' }
+        ]
+      },
+      consultant: {
+        defaultName: 'د. طارق السعيد — استشارات وتطوير أعمال',
+        icon: 'compass',
+        ctaText: 'احجز جلستك الاستشارية',
+        colors: { primary: '#1E1B4B', accent: '#0D9488', accentHover: '#0F766E', soft: '#F0FDFA', border: '#99F6E4' },
+        heroHeadline: 'حوّل فكرتك أو شركتك إلى نمو مستدام بخطط عملية واضحة',
+        heroSub: 'استشارات استراتيجية في تطوير الأعمال، التسويق، وبناء فرق العمل لمؤسسي المشاريع الناشئة والشركات المتوسطة في مصر والخليج.',
+        cardBadge: 'مستشار تطوير أعمال',
+        cardTitle: 'خبرة عملية في السوق',
+        stats: [
+          { icon: 'rocket', title: '+200 مشروع وعميل', sub: 'في قطاعات التجارة والخدمات والتقنية' },
+          { icon: 'check-square', title: 'خطط عملية قابلة للتنفيذ', sub: 'خارطة طريق واضحة بمؤشرات قياس KPIs' },
+          { icon: 'globe', title: 'جلسات أونلاين وحضوري', sub: 'مرونة كاملة للعملاء في مصر والخليج' }
+        ],
+        trustCards: [
+          { icon: 'bar-chart-3', title: 'قرارات مبنية على أرقام', desc: 'نحلل نموذج العمل والتكاليف وقنوات البيع لرفع صافي الربح.' },
+          { icon: 'layers', title: 'هيكلة وتنظيم التشغيل', desc: 'نحول عملك من مجهود فردي إلى سيستم واضح يسهل التوسع به.' },
+          { icon: 'message-square', title: 'متابعة بعد الجلسة', desc: 'ملخص مكتوب بالخطوات التنفيذية وخطة الـ 90 يوماً القادمة.' }
+        ],
+        services: [
+          { title: 'جلسة استشارية استراتيجية (60 دقيقة)', meta: '1,200 ج.م / جلسة', icon: 'compass', desc: 'تشخيص سريع لتحديات مشروعك ووضع خطة عمل فورية للخطوات القادمة.' },
+          { title: 'تخطيط وتطوير المشاريع الناشئة', meta: 'بدءاً من 4,500 ج.م', icon: 'rocket', desc: 'بناء نموذج العمل (Business Model)، دراسة التسعير، وخطة الإطلاق للسوق.' },
+          { title: 'باقة المتابعة الشهرية (Mentorship)', meta: '3,800 ج.م / شهرياً', icon: 'calendar', desc: '4 جلسات شهرية لمراجعة الأداء وتوجيه قرارات التوسع والمبيعات.' },
+          { title: 'مراجعة وتدقيق خطط العمل', meta: '2,000 ج.م', icon: 'file-check', desc: 'تقييم شامل لخطة العمل والعرض الاستثماري (Pitch Deck) قبل التقديم للمستثمرين.' },
+          { title: 'ورش عمل وتدريب فرق العمل', meta: 'حسب حجم الفريق', icon: 'users', desc: 'تدريب عملي لفرق المبيعات والتشغيل على رفع الإنتاجية وتحقيق الأهداف.' },
+          { title: 'استشارة أونلاين سريعة (30 دقيقة)', meta: '650 ج.م', icon: 'video', desc: 'جلسة مركزة لحل عقبة محددة أو اتخاذ قرار سريع في مشروعك.' }
+        ],
+        resultsHeading: 'أبرز المشاريع والنتائج المحققة',
+        caseStudies: [
+          { tag: 'تطوير مبيعات', title: 'مضاعفة مبيعات متجر إلكتروني خلال 4 شهور', desc: 'إعادة هيكلة التسعير وتحسين رحلة العميل ورفع معدل تكرار الشراء بنسبة 65%.' },
+          { tag: 'هيكلة شركة', title: 'تنظيم التشغيل لشركة خدمات في القاهرة والرياض', desc: 'بناء مؤشرات أداء واضحة وتقليل وقت تسليم المشاريع بنسبة 40%.' },
+          { tag: 'إطلاق مشروع', title: 'إطلاق براند ناشئ والوصول لنقطة التعادل في الشهر الثالث', desc: 'وضع خطة دخول سوق منخفضة التكلفة واختيار قنوات الاستحواذ الأعلى عائداً.' }
+        ],
+        testimonials: [
+          { name: 'م. حازم شكري', role: 'مؤسس شركة تقنية', text: '"جلسة واحدة مع د. طارق وفرت علينا شهور من التجربة والخطأ ووضحت لنا أولويات التوسع."' },
+          { name: 'أ. ريم العلي', role: 'رائدة أعمال - الرياض', text: '"أسلوب عملي جداً وبعيد عن الكلام النظري. خطة الـ 90 يوم كانت نقطة تحول في مبيعاتنا."' },
+          { name: 'كريم ناصر', role: 'مدير تشغيل', text: '"ورشة العمل مع فريق المبيعات رفعت التزام الفريق ونتائج الإغلاق من أول أسبوع."' }
+        ],
+        sampleBookings: [
+          { id: 'CON-6304', name: 'وليد عبد الحميد', phone: '01099887766', service: 'جلسة استشارية استراتيجية (60 دقيقة)', sessionType: 'أونلاين عبر Zoom', date: getOffsetDate(1), period: 'مساءً (4 م - 9 م)', status: 'new' },
+          { id: 'CON-6311', name: 'دينا حسام', phone: '01155443322', service: 'تخطيط وتطوير المشاريع الناشئة', sessionType: 'حضوري في المكتب/المقر', date: getOffsetDate(2), period: 'صباحاً (10 ص - 2 م)', status: 'confirmed' },
+          { id: 'CON-6319', name: 'ماجد القحطاني', phone: '966551234567', service: 'باقة المتابعة الشهرية (Mentorship)', sessionType: 'أونلاين عبر Zoom', date: getOffsetDate(2), period: 'مساءً (4 م - 9 م)', status: 'confirmed' }
+        ]
+      }
+    };
+
+    // Helper: ISO date offset
+    function getOffsetDate(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split('T')[0];
+    }
+
+    // 3. Dynamic Client Config & Bookings State
+    const clientConfig = {
+      name: urlParams.get('name') || '',
+      area: urlParams.get('area') || 'مدينة نصر، القاهرة',
+      phone: (urlParams.get('phone') || '201000000000').replace(/[^0-9]/g, ''),
+      exp: urlParams.get('exp') || '+12'
+    };
+
+    let bookings = [];
+    let adminFilter = 'all';
+
+    function getActiveName() {
+      return clientConfig.name || PRESETS[currentType].defaultName;
+    }
+
+    function loadBookingsForPreset(type) {
+      const key = `personal_demo_bookings_${type}_v1`;
+      try {
+        const saved = localStorage.getItem(key);
+        if (saved) {
+          bookings = JSON.parse(saved);
+          return;
+        }
+      } catch (e) {}
+      bookings = PRESETS[type].sampleBookings.map(b => ({ ...b }));
+    }
+
+    function saveBookings() {
+      const key = `personal_demo_bookings_${currentType}_v1`;
+      try {
+        localStorage.setItem(key, JSON.stringify(bookings));
+      } catch (e) {}
+    }
+
+    // 4. Initialize App
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('book-date').value = getOffsetDate(1);
+      document.getElementById('book-date').min = getOffsetDate(0);
+      applyPreset(currentType, false);
+      navigateTo('home');
+      lucide.createIcons();
+    });
+
+    function switchPreset(type) {
+      if (type === currentType) return;
+      // Clear custom URL name only if user manually switches preset from top bar
+      if (!urlParams.get('name')) clientConfig.name = '';
+      applyPreset(type, true);
+    }
+
+    function applyPreset(type, notify = true) {
+      currentType = type;
+      const preset = PRESETS[type];
+
+      // Apply CSS Variables for Niche Palette
+      const root = document.documentElement;
+      root.style.setProperty('--primary', preset.colors.primary);
+      root.style.setProperty('--accent', preset.colors.accent);
+      root.style.setProperty('--accent-hover', preset.colors.accentHover);
+      root.style.setProperty('--accent-soft', preset.colors.soft);
+      root.style.setProperty('--accent-border', preset.colors.border);
+
+      // Update Top Switcher Buttons
+      validTypes.forEach(t => {
+        const btn = document.getElementById(`switch-${t}`);
+        if (t === type) {
+          btn.className = 'px-3 py-1 rounded-lg font-bold transition-all bg-white text-slate-950 shadow-sm';
+        } else {
+          btn.className = 'px-3 py-1 rounded-lg font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-800';
+        }
+      });
+
+      // Brand Identity
+      const activeName = getActiveName();
+      document.title = `${activeName} | حجز المواعيد والاستشارات`;
+      document.getElementById('nav-brand-name').textContent = activeName;
+      document.getElementById('nav-brand-area').textContent = clientConfig.area;
+      document.getElementById('nav-cta-text').textContent = preset.ctaText;
+      document.getElementById('footer-brand-name').textContent = activeName;
+      document.getElementById('footer-brand-area').textContent = clientConfig.area;
+
+      document.getElementById('nav-brand-icon-wrap').innerHTML = `<i data-lucide="${preset.icon}" class="w-6 h-6"></i>`;
+
+      // Hero Content
+      document.getElementById('hero-area').textContent = clientConfig.area;
+      document.getElementById('hero-exp').textContent = `${clientConfig.exp} سنة خبرة`;
+      document.getElementById('hero-headline').textContent = preset.heroHeadline;
+      document.getElementById('hero-subheadline').textContent = preset.heroSub;
+      document.getElementById('hero-cta-primary').textContent = preset.ctaText;
+      document.getElementById('hero-card-badge').textContent = preset.cardBadge;
+      document.getElementById('hero-card-title').textContent = preset.cardTitle;
+      document.getElementById('results-heading').textContent = preset.resultsHeading;
+
+      // WhatsApp Links
+      const waHref = `https://wa.me/${clientConfig.phone}?text=${encodeURIComponent(`السلام عليكم ${activeName}، أرغب في الاستفسار وحجز موعد.`)}`;
+      document.getElementById('hero-whatsapp-btn').href = waHref;
+      document.getElementById('floating-wa-btn').href = waHref;
+
+      // Load Bookings & Render Everything
+      loadBookingsForPreset(type);
+      renderDynamicSections();
+      renderAdminDashboard();
+      resetBookingForm();
+      lucide.createIcons();
+
+      if (notify) {
+        const labels = { law: 'مكاتب المحاماة', fitness: 'الفيتنس والجيم', consultant: 'الاستشارات والأعمال' };
+        showToast(`تم التبديل لمعاينة نيش: ${labels[type]}`);
+      }
+    }
+
+    // 5. Render All Dynamic Sections
+    function renderDynamicSections() {
+      const preset = PRESETS[currentType];
+
+      // Hero Stats
+      document.getElementById('hero-stats-list').innerHTML = preset.stats.map(st => `
+        <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/10 border border-white/10">
+          <div class="w-10 h-10 rounded-xl bg-theme-accent text-white flex items-center justify-center shrink-0">
+            <i data-lucide="${st.icon}" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h4 class="font-bold text-sm text-white">${st.title}</h4>
+            <p class="text-xs text-slate-300 mt-0.5">${st.sub}</p>
+          </div>
+        </div>
+      `).join('');
+
+      // 3 Trust Cards
+      document.getElementById('home-trust-cards').innerHTML = preset.trustCards.map(c => `
+        <div class="bg-white rounded-2xl p-6 shadow-md shadow-slate-200/60 border border-slate-200/80 flex items-start gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-theme-soft text-theme-accent border border-theme-soft flex items-center justify-center shrink-0">
+            <i data-lucide="${c.icon}" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h4 class="font-bold text-base text-slate-900">${c.title}</h4>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">${c.desc}</p>
+          </div>
+        </div>
+      `).join('');
+
+      // Home Top 3 Services Preview
+      document.getElementById('home-services-preview').innerHTML = preset.services.slice(0, 3).map(buildServiceCard).join('');
+
+      // Full 6 Services Grid
+      document.getElementById('services-grid').innerHTML = preset.services.map(buildServiceCard).join('');
+
+      // Case Studies
+      document.getElementById('case-studies-grid').innerHTML = preset.caseStudies.map(cs => `
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md transition-all space-y-3">
+          <span class="inline-block text-xs font-bold bg-theme-soft text-theme-accent border border-theme-soft px-3 py-1 rounded-full">${cs.tag}</span>
+          <h4 class="font-bold text-lg text-slate-900 leading-snug">${cs.title}</h4>
+          <p class="text-sm text-slate-600 leading-relaxed">${cs.desc}</p>
+        </div>
+      `).join('');
+
+      // Testimonials
+      document.getElementById('testimonials-grid').innerHTML = preset.testimonials.map(t => `
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex text-amber-400">
+            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">${t.text}</p>
+          <div class="pt-3 border-t border-slate-100">
+            <h4 class="font-bold text-sm text-slate-900">${t.name}</h4>
+            <p class="text-xs text-slate-400">${t.role}</p>
+          </div>
+        </div>
+      `).join('');
+
+      // Booking Service Dropdown
+      document.getElementById('book-service').innerHTML = preset.services.map(s =>
+        `<option value="${s.title}">${s.title} (${s.meta})</option>`
+      ).join('');
+    }
+
+    function buildServiceCard(srv) {
+      return `
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between gap-5">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div class="w-12 h-12 rounded-2xl bg-theme-soft text-theme-accent border border-theme-soft flex items-center justify-center shrink-0">
+                <i data-lucide="${srv.icon}" class="w-6 h-6"></i>
+              </div>
+              <span class="text-xs font-bold bg-slate-100 text-slate-700 px-3 py-1 rounded-full">${srv.meta}</span>
+            </div>
+            <h4 class="font-bold text-lg text-slate-900 mb-2">${srv.title}</h4>
+            <p class="text-sm text-slate-600 leading-relaxed">${srv.desc}</p>
+          </div>
+          <button onclick="bookSpecificService('${srv.title}')" class="w-full py-3 px-4 rounded-xl bg-theme-primary hover:opacity-90 text-white font-bold text-sm transition-opacity flex items-center justify-center gap-2">
+            <span>احجز هذه الخدمة</span>
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    // 6. SPA Navigation
+    function navigateTo(view) {
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(`view-${view}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === view) {
+          btn.classList.add('bg-white', 'text-theme-accent', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'hover:text-slate-900');
+        } else {
+          btn.classList.remove('bg-white', 'text-theme-accent', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'hover:text-slate-900');
+        }
+      });
+
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        if (btn.dataset.nav === view) {
+          btn.classList.add('bg-theme-soft', 'text-theme-accent');
+          btn.classList.remove('text-slate-700');
+        } else {
+          btn.classList.remove('bg-theme-soft', 'text-theme-accent');
+          btn.classList.add('text-slate-700');
+        }
+      });
+
+      document.getElementById('mobile-menu').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    function bookSpecificService(serviceTitle) {
+      resetBookingForm();
+      document.getElementById('book-service').value = serviceTitle;
+      navigateTo('booking');
+      showToast(`تم اختيار الخدمة: ${serviceTitle}`);
+    }
+
+    // 7. Booking Form Submission
+    function handleBookingSubmit(e) {
+      e.preventDefault();
+
+      const name = document.getElementById('book-name').value.trim();
+      const phone = document.getElementById('book-phone').value.trim();
+      const service = document.getElementById('book-service').value;
+      const sessionType = document.getElementById('book-session-type').value;
+      const date = document.getElementById('book-date').value;
+      const period = document.getElementById('book-period').value;
+      const notes = document.getElementById('book-notes').value.trim();
+
+      if (phone.replace(/[^0-9]/g, '').length < 9) {
+        showToast('يرجى إدخال رقم موبايل صحيح للتواصل عبر واتساب', 'error');
+        return;
+      }
+
+      const refId = `CON-${Math.floor(1000 + Math.random() * 9000)}`;
+      const newEntry = {
+        id: refId,
+        name,
+        phone,
+        service,
+        sessionType,
+        date,
+        period,
+        notes,
+        status: 'new'
+      };
+
+      bookings.unshift(newEntry);
+      saveBookings();
+      renderAdminDashboard();
+
+      // Populate Ticket
+      document.getElementById('ticket-ref').textContent = `#${refId}`;
+      document.getElementById('ticket-name').textContent = name;
+      document.getElementById('ticket-phone').textContent = phone;
+      document.getElementById('ticket-service').textContent = service;
+      document.getElementById('ticket-session').textContent = sessionType;
+      document.getElementById('ticket-datetime').textContent = `${date} — ${period}`;
+
+      const waMsg = `السلام عليكم ${getActiveName()}،\nقمت بحجز موعد عبر الموقع الإلكتروني:\n• رقم الحجز: #${refId}\n• الاسم: ${name}\n• الخدمة: ${service}\n• نوع الجلسة: ${sessionType}\n• الموعد المفضل: ${date} (${period})${notes ? `\n• ملاحظات: ${notes}` : ''}`;
+      document.getElementById('ticket-wa-btn').href = `https://wa.me/${clientConfig.phone}?text=${encodeURIComponent(waMsg)}`;
+
+      document.getElementById('booking-form-card').classList.add('hidden');
+      document.getElementById('booking-ticket-card').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function resetBookingForm() {
+      document.getElementById('consultation-form').reset();
+      document.getElementById('book-date').value = getOffsetDate(1);
+      document.getElementById('booking-ticket-card').classList.add('hidden');
+      document.getElementById('booking-form-card').classList.remove('hidden');
+    }
+
+    // 8. Admin Dashboard Logic
+    function setAdminFilter(filter) {
+      adminFilter = filter;
+      document.querySelectorAll('.admin-filter-btn').forEach(btn => {
+        if (btn.dataset.filter === filter) {
+          btn.className = 'admin-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-900 text-white';
+        } else {
+          btn.className = 'admin-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200';
+        }
+      });
+      renderAdminDashboard();
+    }
+
+    function renderAdminDashboard() {
+      const total = bookings.length;
+      const pending = bookings.filter(b => b.status === 'new').length;
+      const confirmed = bookings.filter(b => b.status === 'confirmed').length;
+
+      document.getElementById('nav-admin-badge').textContent = total;
+      document.getElementById('mobile-admin-badge').textContent = total;
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-pending').textContent = pending;
+      document.getElementById('kpi-confirmed').textContent = confirmed;
+
+      const filtered = adminFilter === 'all' ? bookings : bookings.filter(b => b.status === adminFilter);
+      const tbody = document.getElementById('admin-table-body');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 font-semibold">لا توجد طلبات في هذا التصنيف حالياً.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(b => {
+        const badge = b.status === 'confirmed'
+          ? `<span class="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">مؤكد</span>`
+          : b.status === 'cancelled'
+            ? `<span class="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">ملغي</span>`
+            : `<span class="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">جديد</span>`;
+
+        const cleanPhone = b.phone.replace(/[^0-9]/g, '');
+        const waPhone = cleanPhone.startsWith('01') ? `2${cleanPhone}` : cleanPhone;
+        const replyMsg = `أهلاً أ. ${b.name}، بخصوص حجزكم رقم #${b.id} لدى ${getActiveName()} (${b.service}) بتاريخ ${b.date}.`;
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-4 px-4 font-bold text-slate-900 whitespace-nowrap">#${b.id}</td>
+            <td class="py-4 px-4">
+              <span class="block font-bold text-slate-900">${b.name}</span>
+              <span class="block text-xs text-slate-500" dir="ltr">${b.phone}</span>
+            </td>
+            <td class="py-4 px-4">
+              <span class="block font-bold text-theme-accent text-xs">${b.service}</span>
+              <span class="block text-xs text-slate-500">${b.sessionType}</span>
+            </td>
+            <td class="py-4 px-4 text-xs font-semibold text-slate-700 whitespace-nowrap">
+              ${b.date}<br><span class="text-slate-500">${b.period}</span>
+            </td>
+            <td class="py-4 px-4 whitespace-nowrap">${badge}</td>
+            <td class="py-4 px-4">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${b.status !== 'confirmed' ? `
+                  <button onclick="updateBookingStatus('${b.id}', 'confirmed')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
+                    تأكيد الموعد
+                  </button>
+                ` : ''}
+                ${b.status !== 'cancelled' ? `
+                  <button onclick="updateBookingStatus('${b.id}', 'cancelled')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-colors">
+                    إلغاء
+                  </button>
+                ` : ''}
+                <a href="https://wa.me/${waPhone}?text=${encodeURIComponent(replyMsg)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold inline-flex items-center gap-1 transition-colors">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                  <span>واتساب</span>
+                </a>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function updateBookingStatus(id, status) {
+      const target = bookings.find(b => b.id === id);
+      if (target) {
+        target.status = status;
+        saveBookings();
+        renderAdminDashboard();
+        showToast(status === 'confirmed' ? `تم تأكيد الموعد #${id}` : `تم إلغاء الموعد #${id}`);
+      }
+    }
+
+    // 9. Custom Toast Notification
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-bold text-white transition-all ${type === 'error' ? 'bg-rose-600' : 'bg-slate-900'}`;
+      el.innerHTML = `
+        <i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 ${type === 'error' ? 'text-white' : 'text-emerald-400'} shrink-0"></i>
+        <span>${msg}</span>
+      `;
+      container.appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 250);
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
